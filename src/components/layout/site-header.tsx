@@ -9,39 +9,89 @@ import { cn, formatPhoneHref } from "@/lib/utils";
 import { CtaLink } from "@/components/ui/button";
 import { FULL_BLEED, PAGE_WIDTH } from "@/components/ui/glass";
 import { SiteMark } from "@/components/layout/site-mark";
-import { GatherPanel } from "@/components/visual/reveal";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 
-const PILL = [
-  { href: "/", label: "Αρχική", match: (path: string) => path === "/" },
-  { href: "/departments", label: "Κλινικές", match: (path: string) => path.startsWith("/departments") },
+type MenuSlug = "nosokomeio" | "organosi" | "asthenis";
+
+type NavLink = {
+  kind: "link";
+  href: string;
+  label: string;
+  match: (path: string) => boolean;
+};
+
+type NavMenu = {
+  kind: "menu";
+  slug: MenuSlug;
+  label: string;
+  match: (path: string) => boolean;
+};
+
+const PRIMARY_NAV: Array<NavLink | NavMenu> = [
   {
-    href: "/p/asthenis",
-    label: "Ασθενής",
-    match: (path: string) =>
-      path.startsWith("/p/asthenis") || path.startsWith("/eligibility") || path.startsWith("/guidelines"),
+    kind: "link",
+    href: "/",
+    label: "Αρχική",
+    match: (path) => path === "/",
   },
-  { href: "/announcements", label: "Ανακοινώσεις", match: (path: string) => path.startsWith("/announcements") },
-  { href: "/faq", label: "FAQ", match: (path: string) => path.startsWith("/faq") },
-] as const;
-
-function BranchList({ nodes }: { nodes: MenuNode[] }) {
-  return (
-    <ul className="space-y-2 text-sm text-white/80">
-      {nodes.map((node) => (
-        <li key={node.path.join("/")}>
-          <Link className="hover:text-white" href={node.url}>
-            {node.title}
-          </Link>
-          {node.children.length > 0 ? (
-            <div className="mt-1 border-l border-white/20 pl-3">
-              <BranchList nodes={node.children} />
-            </div>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
+  {
+    kind: "menu",
+    slug: "nosokomeio",
+    label: "Νοσοκομείο",
+    match: (path) =>
+      path.startsWith("/about") ||
+      path.startsWith("/history") ||
+      path.startsWith("/mission") ||
+      path.startsWith("/p/nosokomeio"),
+  },
+  {
+    kind: "menu",
+    slug: "organosi",
+    label: "Οργάνωση",
+    match: (path) =>
+      path.startsWith("/organization") ||
+      path.startsWith("/departments") ||
+      path.startsWith("/p/organosi") ||
+      path.startsWith("/p/parartima-nnp") ||
+      path.startsWith("/p/odontiatriko-kentro") ||
+      path.startsWith("/p/farmakeio"),
+  },
+  {
+    kind: "menu",
+    slug: "asthenis",
+    label: "Για τον ασθενή-ΛΥΥ",
+    match: (path) =>
+      path.startsWith("/p/asthenis") ||
+      path.startsWith("/eligibility") ||
+      path.startsWith("/guidelines") ||
+      path.startsWith("/admission") ||
+      path.startsWith("/outpatient") ||
+      path.startsWith("/access") ||
+      path.startsWith("/phones") ||
+      path.startsWith("/rights") ||
+      path.startsWith("/portal") ||
+      path.startsWith("/emergency"),
+  },
+  {
+    kind: "link",
+    href: "/announcements",
+    label: "Ανακοινώσεις",
+    match: (path) => path.startsWith("/announcements"),
+  },
+  {
+    kind: "link",
+    href: "/contact",
+    label: "Επικοινωνία",
+    match: (path) => path.startsWith("/contact"),
+  },
+];
 
 function MobileBranch({ node }: { node: MenuNode }) {
   if (node.children.length === 0) {
@@ -70,28 +120,83 @@ function MobileBranch({ node }: { node: MenuNode }) {
   );
 }
 
+function NavListItem({ title, href }: { title: string; href: string }) {
+  return (
+    <NavigationMenuLink asChild>
+      <Link
+        href={href}
+        className={cn(
+          "block w-full rounded-[3px] px-3 py-2 text-[0.82em] font-medium leading-snug text-white",
+          "transition-colors hover:bg-white/10 focus:bg-white/10 focus:outline-none",
+        )}
+      >
+        {title}
+      </Link>
+    </NavigationMenuLink>
+  );
+}
+
+function DropdownPanel({ node }: { node: MenuNode }) {
+  const cols = node.children.length > 6 ? "grid-cols-2" : "grid-cols-1";
+
+  return (
+    <div className="w-full p-1.5">
+      <ul className={cn("grid w-full gap-0.5", cols)}>
+        {node.children.map((child) => (
+          <li key={child.path.join("/")}>
+            <NavListItem title={child.title} href={child.url} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const emergency = HOSPITAL.phones.emergency[0];
-  const organosi = MENU.find((item) => item.slug === "organosi");
   const isHome = pathname === "/";
   const isOrganogram = pathname === "/organization" || pathname.startsWith("/organization/");
+  const isAnnouncements = pathname.startsWith("/announcements");
+  const isHistory = pathname.startsWith("/history");
+  const isContact = pathname.startsWith("/contact");
+  const isPatientPage =
+    pathname.startsWith("/admission") ||
+    pathname.startsWith("/outpatient") ||
+    pathname.startsWith("/eligibility") ||
+    pathname.startsWith("/guidelines") ||
+    pathname.startsWith("/access") ||
+    pathname.startsWith("/phones") ||
+    pathname.startsWith("/rights") ||
+    pathname.startsWith("/p/asthenis");
+  /* Light page + blue nav pills (transparent header, no utility strip) */
+  const isBlueNav = isAnnouncements || isPatientPage || isHistory;
+  const hideUtilityBar = isHome || isAnnouncements || isContact || isPatientPage || isHistory;
+
+  const nosokomeio = MENU.find((item) => item.slug === "nosokomeio");
+  const organosi = MENU.find((item) => item.slug === "organosi");
+  const asthenis = MENU.find((item) => item.slug === "asthenis");
+
+  const menuNodes: Record<MenuSlug, MenuNode | undefined> = {
+    nosokomeio,
+    organosi,
+    asthenis,
+  };
 
   useEffect(() => {
     setMobileOpen(false);
-    setMenuOpen(false);
   }, [pathname]);
 
   return (
     <header
       className={cn(
-        "site-chrome z-40 text-white",
+        "site-chrome z-40 bg-transparent",
+        isBlueNav ? "text-[var(--blue)]" : "text-white",
         isHome || isOrganogram ? "fixed inset-x-0 top-0" : "sticky top-0",
       )}
     >
-      {!isHome ? (
+      {!hideUtilityBar ? (
         <div className={cn(!isOrganogram && "border-b border-white/10 bg-[var(--blue)]/70 backdrop-blur-md")}>
           <div className={cn(PAGE_WIDTH, "flex flex-wrap items-center justify-between gap-2 py-[0.5em] text-[0.7em]")}>
             <p className="font-mono uppercase tracking-[0.08em] text-white/65">
@@ -111,45 +216,57 @@ export function SiteHeader() {
         <div
           className={cn(
             FULL_BLEED,
-            "site-chrome-inner relative flex items-center justify-between gap-x-[0.75em]",
+            "site-chrome-inner flex items-center justify-between gap-x-[0.75em]",
+            "xl:grid xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)_minmax(0,auto)] xl:items-center",
           )}
         >
-          <Link href="/" className="relative z-20 min-w-0 shrink-0">
-            <SiteMark />
+          <Link href="/" className="relative z-20 min-w-0 shrink-0 justify-self-start">
+            <SiteMark light={!isBlueNav} />
           </Link>
 
-          <nav
-            aria-label="Κύρια πλοήγηση"
-            className="nav-pill absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 xl:flex"
+          <NavigationMenu
+            className={cn(
+              "nav-pill !overflow-visible hidden w-max max-w-full justify-self-center xl:flex",
+              isBlueNav && "nav-pill-on-light",
+            )}
           >
-            {PILL.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="nav-pill-link"
-                data-active={item.match(pathname) ? "true" : "false"}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <button
-              type="button"
-              className="nav-pill-link"
-              data-active={menuOpen ? "true" : "false"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((value) => !value)}
-            >
-              Οργάνωση
-            </button>
-          </nav>
+            <NavigationMenuList className="gap-0 space-x-0">
+              {PRIMARY_NAV.map((item) =>
+                item.kind === "link" ? (
+                  <NavigationMenuItem key={item.href}>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        href={item.href}
+                        className="nav-pill-link"
+                        data-active={item.match(pathname) ? "true" : "false"}
+                      >
+                        {item.label}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                ) : (
+                  <NavigationMenuItem key={item.slug}>
+                    <NavigationMenuTrigger
+                      className="nav-pill-link h-auto bg-transparent px-[0.72em] py-[0.7em] text-[0.78em]"
+                      data-active={item.match(pathname) ? "true" : "false"}
+                    >
+                      {item.label}
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      {menuNodes[item.slug] ? <DropdownPanel node={menuNodes[item.slug]!} /> : null}
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                ),
+              )}
+            </NavigationMenuList>
+          </NavigationMenu>
 
-          <div className="nav-pill nav-pill-right relative z-20 hidden shrink-0 xl:flex">
-            <Link className="nav-pill-link" href="/contact">
-              Επικοινωνία
-            </Link>
-            <Link className="nav-pill-link" href="/phones">
-              Τηλέφωνα
-            </Link>
+          <div
+            className={cn(
+              "relative z-20 hidden shrink-0 justify-self-end xl:flex",
+              isBlueNav && "nav-pill nav-pill-on-light nav-pill-right",
+            )}
+          >
             <CtaLink href="/portal/book" className="nav-cta">
               Ραντεβού
             </CtaLink>
@@ -157,7 +274,12 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="min-h-11 justify-self-end rounded-md border border-white/25 px-3 xl:hidden"
+            className={cn(
+              "min-h-11 justify-self-end rounded-md px-3 xl:hidden",
+              isBlueNav
+                ? "border border-[var(--blue)]/25 text-[var(--blue)]"
+                : "border border-white/25",
+            )}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             onClick={() => setMobileOpen((value) => !value)}
@@ -165,60 +287,42 @@ export function SiteHeader() {
             {mobileOpen ? "Κλείσιμο" : "Μενού"}
           </button>
         </div>
-
-        <div className={cn(FULL_BLEED, "absolute inset-x-0 top-full z-50 hidden xl:block")}>
-          <GatherPanel open={menuOpen} className="pt-3">
-            {organosi ? (
-              <div className="rounded-2xl border border-white/15 bg-[#033a8f]/95 p-6 shadow-2xl backdrop-blur-md">
-                <div className="mb-4 flex items-center justify-between gap-4">
-                  <Link className="text-lg font-medium" href={organosi.url}>
-                    {organosi.title}
-                  </Link>
-                  <button
-                    type="button"
-                    className="min-h-11 px-3 text-sm text-white/70"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Κλείσιμο
-                  </button>
-                </div>
-                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                  {organosi.children.map((child) => (
-                    <div key={child.path.join("/")}>
-                      <Link className="font-medium hover:underline" href={child.url}>
-                        {child.title}
-                      </Link>
-                      {child.children.length > 0 ? (
-                        <div className="mt-2">
-                          <BranchList nodes={child.children} />
-                        </div>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </GatherPanel>
-        </div>
       </div>
 
       {mobileOpen ? (
         <div
           id="mobile-nav"
-          className={cn(PAGE_WIDTH, "max-h-[70vh] overflow-auto border-t border-white/15 bg-[#033a8f] py-4 xl:hidden")}
+          className={cn(
+            PAGE_WIDTH,
+            "max-h-[70vh] overflow-auto py-4 xl:hidden",
+            isBlueNav
+              ? "border-t border-[var(--blue)]/10 bg-white text-[var(--blue)]"
+              : "border-t border-white/15 bg-[#033a8f]",
+          )}
         >
           <nav aria-label="Κινητή πλοήγηση" className="flex flex-col">
             <a className="flex min-h-11 items-center px-2 text-[var(--emergency)]" href={formatPhoneHref(emergency)}>
               Επείγοντα {emergency}
             </a>
-            {PILL.map((item) => (
-              <Link key={item.href} className="flex min-h-11 items-center px-2" href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-            {MENU.map((item) => (
-              <MobileBranch key={item.slug} node={item} />
-            ))}
+            {PRIMARY_NAV.map((item) =>
+              item.kind === "link" ? (
+                <Link key={item.href} className="flex min-h-11 items-center px-2" href={item.href}>
+                  {item.label}
+                </Link>
+              ) : menuNodes[item.slug] ? (
+                <div key={item.slug}>
+                  <p
+                    className={cn(
+                      "px-2 pt-3 text-xs font-medium uppercase tracking-[0.08em]",
+                      isBlueNav ? "text-[var(--blue)]/45" : "text-white/50",
+                    )}
+                  >
+                    {item.label}
+                  </p>
+                  <MobileBranch node={menuNodes[item.slug]!} />
+                </div>
+              ) : null,
+            )}
             <CtaLink href="/portal/book" className="mt-3">
               Κλείσιμο ραντεβού
             </CtaLink>

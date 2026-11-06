@@ -79,8 +79,8 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
       function showCaptions() {
         gsap.to(caps, {
           opacity: 1,
-          duration: eager ? 0.28 : 0.55,
-          stagger: eager ? 0.04 : 0.1,
+          duration: 0.28,
+          stagger: 0.04,
           ease: "power2.out",
         });
       }
@@ -128,12 +128,12 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
               p.style.strokeDasharray = "";
               p.style.strokeDashoffset = "";
             });
-            if (!eager) showCaptions();
             startPulseLoops();
           },
         });
 
-        if (eager) tl.call(showCaptions, undefined, 0.12);
+        /* Coral labels fade in at the same moment the ECG lines start drawing */
+        tl.call(showCaptions, undefined, 0);
 
         basePaths.forEach((p, i) => {
           const len = pathLen(p);

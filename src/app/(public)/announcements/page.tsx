@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
+import { AnnouncementsView } from "@/components/announcements/announcements-view";
+import { HomeCta } from "@/components/home/home-cta";
+import {
+  ANNOUNCEMENT_CATEGORIES,
+  ANNOUNCEMENT_SEED,
+  type AnnouncementArticle,
+} from "@/lib/content/announcements";
 import { isSupabaseConfigured } from "@/lib/utils";
 import { createClient } from "@/utils/supabase/server";
-import type { Announcement } from "@/types/database";
-import { PageShell } from "@/components/ui/glass";
 
 export const metadata: Metadata = {
   title: "Ανακοινώσεις",
 };
 
-async function listAnnouncements(): Promise<Announcement[]> {
-  if (!isSupabaseConfigured()) {
-    return [
-      {
-        id: "seed-1",
-        title: "Ωράριο γραμματείας εξωτερικών ιατρείων",
-        content:
-          "Η γραμματεία λειτουργεί Δευτέρα–Παρασκευή 08:00–14:00. Ραντεβού στα 28210 82628 και 28210 82720.",
-        published_at: "2026-09-01T08:00:00.000Z",
-        author_id: null,
-        created_at: "2026-09-01T08:00:00.000Z",
-      },
-    ];
-  }
+const IMAGE_CYCLE = [
+  "/images/news-1.avif",
+  "/images/news-2.avif",
+  "/images/news-3.avif",
+  "/images/card-graph-1.avif",
+  "/images/card-graph-2.avif",
+  "/images/card-graph-3.avif",
+  "/images/card-graph-4.avif",
+] as const;
+
+async function listArticles(): Promise<AnnouncementArticle[]> {
+  if (!isSupabaseConfigured()) return ANNOUNCEMENT_SEED;
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -30,30 +33,28 @@ async function listAnnouncements(): Promise<Announcement[]> {
     .not("published_at", "is", null)
     .order("published_at", { ascending: false });
 
-  return data ?? [];
+  if (!data?.length) return ANNOUNCEMENT_SEED;
+
+  return data.map((row, index) => ({
+    id: row.id,
+    title: row.title,
+    content: row.content,
+    body: [{ type: "p" as const, text: row.content }],
+    category: ANNOUNCEMENT_CATEGORIES[index % ANNOUNCEMENT_CATEGORIES.length],
+    published_at: row.published_at ?? row.created_at,
+    image: IMAGE_CYCLE[index % IMAGE_CYCLE.length],
+    alt: row.title,
+    featured: index === 0,
+  }));
 }
 
 export default async function AnnouncementsPage() {
-  const announcements = await listAnnouncements();
+  const articles = await listArticles();
 
   return (
-    <PageShell>
-      <h1 className="text-5xl">Ανακοινώσεις</h1>
-      <ul className="mt-10 space-y-6">
-        {announcements.map((item) => (
-          <li key={item.id} className="rounded-2xl bg-white/30 p-5">
-            <p className="text-sm text-[var(--muted)]">
-              {item.published_at
-                ? new Intl.DateTimeFormat("el-GR", { dateStyle: "long" }).format(
-                    new Date(item.published_at),
-                  )
-                : null}
-            </p>
-            <h2 className="mt-1 text-3xl">{item.title}</h2>
-            <p className="mt-3 max-w-prose">{item.content}</p>
-          </li>
-        ))}
-      </ul>
-    </PageShell>
+    <>
+      <AnnouncementsView articles={articles} />
+      <HomeCta />
+    </>
   );
 }

@@ -34,7 +34,6 @@ const MENUS = [
     links: [
       { href: "/announcements", label: "Ανακοινώσεις" },
       { href: "/guidelines", label: "Οδηγίες" },
-      { href: "/faq", label: "FAQ" },
     ],
   },
   {

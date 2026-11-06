@@ -19,10 +19,10 @@ export function SiteMark({ className, light = true }: { className?: string; ligh
         />
       </svg>
       <span className="flex min-w-0 flex-col">
-        <span className={cn("site-mark-word", light ? "text-white" : "text-[var(--black)]")}>
+        <span className={cn("site-mark-word", light ? "text-white" : "text-[var(--blue)]")}>
           {HOSPITAL.shortName}
         </span>
-        <span className={cn("site-mark-sub truncate", light ? "text-white/65" : "text-black/55")}>
+        <span className={cn("site-mark-sub truncate", light ? "text-white/65" : "text-[var(--blue)]/65")}>
           {HOSPITAL.name}
         </span>
       </span>
