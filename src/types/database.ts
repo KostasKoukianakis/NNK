@@ -1,4 +1,4 @@
-export type UserRole = "patient" | "doctor" | "admin";
+export type UserRole = "patient" | "doctor" | "admin" | "it";
 
 export type AppointmentStatus =
   | "pending"
@@ -73,6 +73,8 @@ export interface Appointment {
   department_id: string;
   appointment_date: string;
   status: AppointmentStatus;
+  attendance: "expected" | "arrived" | "no_show";
+  duration_minutes: number;
   notes: string | null;
   staff_notes: string | null;
   created_at: string;
@@ -86,6 +88,16 @@ export interface Announcement {
   published_at: string | null;
   author_id: string | null;
   created_at: string;
+  kind: "announcement" | "news" | "information";
+  archived_at: string | null;
+  version: number;
+  updated_at: string;
+  review_required: boolean;
+  last_editor_id: string | null;
+  approved_by: string | null;
+  approved_version: number | null;
+  media_id: string | null;
+  media_alt?: string | null;
 }
 
 export interface Guideline {
@@ -98,12 +110,12 @@ export interface Guideline {
 }
 
 export interface TestResult {
+  patient_name?: string | null;
   id: string;
   patient_id: string;
   title: string;
   ordered_at: string;
   released_at: string | null;
-  storage_path: string;
   mime_type: string;
   created_at: string;
 }
@@ -113,27 +125,7 @@ export interface DepartmentWithDoctors extends Department {
 }
 
 export interface AppointmentWithRelations extends Appointment {
+  patient_name: string | null;
   doctor: Pick<Doctor, "id" | "full_name" | "specialty"> | null;
   department: Pick<Department, "id" | "name" | "slug"> | null;
-}
-
-export interface Database {
-  public: {
-    Tables: {
-      users: { Row: User };
-      profiles: { Row: Profile };
-      departments: { Row: Department };
-      doctors: { Row: Doctor };
-      doctor_schedules: { Row: DoctorSchedule };
-      appointments: { Row: Appointment };
-      announcements: { Row: Announcement };
-      guidelines: { Row: Guideline };
-      test_results: { Row: TestResult };
-    };
-    Enums: {
-      user_role: UserRole;
-      appointment_status: AppointmentStatus;
-      department_sector: DepartmentSector;
-    };
-  };
 }

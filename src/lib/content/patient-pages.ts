@@ -19,6 +19,7 @@ export type InfoSection = {
 };
 
 export type InfoPageContent = {
+  layout?: "admission" | "outpatient" | "access" | "phones" | "rights" | "eligibility" | "secretariat" | "wayfinding" | "usefulInfo" | "guidelines" | "questionnaires" | "questionnaire" | "thanks" | "complaints" | "surgeryList" | "clinic" | "emergency" | "reference";
   eyebrow: string;
   title: string;
   lead: string[];
@@ -44,6 +45,7 @@ export const OUTPATIENT_CLINICS = [
 
 export const PATIENT_PAGES = {
   admission: {
+    layout: "admission",
     eyebrow: "Για τον ασθενή",
     title: "Διαδικασία εισαγωγής και εξιτηρίου",
     lead: [
@@ -103,6 +105,7 @@ export const PATIENT_PAGES = {
   },
 
   outpatient: {
+    layout: "outpatient",
     eyebrow: "Για τον ασθενή",
     title: "Εξωτερικά ιατρεία",
     lead: [
@@ -138,6 +141,7 @@ export const PATIENT_PAGES = {
   },
 
   surgeryList: {
+    layout: "surgeryList",
     eyebrow: "Για τον ασθενή",
     title: "Λίστα χειρουργείου",
     lead: [
@@ -176,6 +180,7 @@ export const PATIENT_PAGES = {
   },
 
   rights: {
+    layout: "rights",
     eyebrow: "Για τον ασθενή",
     title: "Γραφείο προστασίας δικαιωμάτων",
     lead: [
@@ -220,6 +225,7 @@ export const PATIENT_PAGES = {
   },
 
   eligibility: {
+    layout: "eligibility",
     eyebrow: "Για τον ασθενή",
     title: "Δικαιούχοι",
     lead: [
@@ -264,6 +270,7 @@ export const PATIENT_PAGES = {
   },
 
   secretariat: {
+    layout: "secretariat",
     eyebrow: "Για τον ασθενή",
     title: "Κεντρική γραμματεία",
     lead: [
@@ -308,11 +315,12 @@ export const PATIENT_PAGES = {
     ],
     links: [
       { href: "/phones", label: "Πλήρης κατάλογος" },
-      { href: "/contact", label: "Φόρμα επικοινωνίας" },
+      { href: "/contact", label: "Στοιχεία επικοινωνίας" },
     ],
   },
 
   access: {
+    layout: "access",
     eyebrow: "Για τον ασθενή",
     title: "Πρόσβαση στο νοσοκομείο",
     lead: [
@@ -360,6 +368,7 @@ export const PATIENT_PAGES = {
   },
 
   phones: {
+    layout: "phones",
     eyebrow: "Για τον ασθενή",
     title: "Τηλεφωνικός κατάλογος",
     lead: [
@@ -433,6 +442,7 @@ export const PATIENT_PAGES = {
   },
 
   wayfinding: {
+    layout: "wayfinding",
     eyebrow: "Για τον ασθενή",
     title: "Χάρτης νοσοκομείου",
     lead: [
@@ -473,6 +483,7 @@ export const PATIENT_PAGES = {
   },
 
   guidelines: {
+    layout: "guidelines",
     eyebrow: "Για τον ασθενή",
     title: "Οδηγίες ασθενών",
     lead: [
@@ -506,6 +517,7 @@ export const PATIENT_PAGES = {
   },
 
   usefulInfo: {
+    layout: "usefulInfo",
     eyebrow: "Για τον ασθενή",
     title: "Χρήσιμες πληροφορίες",
     lead: [
@@ -560,6 +572,7 @@ export const PATIENT_PAGES = {
   },
 
   questionnaires: {
+    layout: "questionnaires",
     eyebrow: "Για τον ασθενή",
     title: "Ερωτηματολόγια ικανοποίησης",
     lead: [
@@ -592,6 +605,7 @@ export const PATIENT_PAGES = {
   },
 
   questionnaireInternal: {
+    layout: "questionnaire",
     eyebrow: "Ερωτηματολόγια ικανοποίησης",
     title: "Ερωτηματολόγιο εσωτερικών ασθενών",
     lead: [
@@ -601,6 +615,7 @@ export const PATIENT_PAGES = {
   },
 
   questionnaireExternal: {
+    layout: "questionnaire",
     eyebrow: "Ερωτηματολόγια ικανοποίησης",
     title: "Ερωτηματολόγιο εξωτερικών ασθενών",
     lead: [
@@ -610,6 +625,7 @@ export const PATIENT_PAGES = {
   },
 
   questionnaireBlood: {
+    layout: "questionnaire",
     eyebrow: "Ερωτηματολόγια ικανοποίησης",
     title: "Ερωτηματολόγιο αιμοδοτών",
     lead: [
@@ -619,6 +635,7 @@ export const PATIENT_PAGES = {
   },
 
   thanks: {
+    layout: "thanks",
     eyebrow: "Για τον ασθενή",
     title: "Ευχαριστήρια επιστολή",
     lead: [
@@ -632,6 +649,7 @@ export const PATIENT_PAGES = {
   },
 
   complaints: {
+    layout: "complaints",
     eyebrow: "Για τον ασθενή",
     title: "Επιστολή παραπόνων και υποδείξεων",
     lead: [

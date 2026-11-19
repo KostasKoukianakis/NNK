@@ -1,0 +1,262 @@
+[
+  {
+    "path": "public/images/dashboard/README.md",
+    "sha256": "8c4c616a83d714cda849ea7bf6c0ba90785cf155178ef36a5049da472ac680d2",
+    "bytes": 787
+  },
+  {
+    "path": "public/images/dashboard/Translucent Anatomical Mannequin Bust.webp",
+    "sha256": "4a9ecedf1b19c9ab747aac609f23ca588fb43d450c271468486b812b986900a3",
+    "bytes": 122990
+  },
+  {
+    "path": "public/images/dashboard/Translucent Blue Glass Heart.webp",
+    "sha256": "d926c0ea4ae9974bcdc6c1a2ade765b349385bf3d53d2fe162fd9e989a3ce636",
+    "bytes": 282674
+  },
+  {
+    "path": "src/app/(admin)/admin/accounts/page.tsx",
+    "sha256": "0a6d3a63dafe3eeffb05b20240a74d793e96cc638623a740bb4906cb3ca03b83",
+    "bytes": 216
+  },
+  {
+    "path": "src/app/(admin)/admin/announcements/page.tsx",
+    "sha256": "0596cfe1f9f71fc884e0d26692bf680b7dc010838345c714628af68374bcee76",
+    "bytes": 269
+  },
+  {
+    "path": "src/app/(admin)/admin/appointments/page.tsx",
+    "sha256": "c0d627a69aee58731ae65010ad3f480f585f8cdd792e4fdb92926576a605cbf4",
+    "bytes": 224
+  },
+  {
+    "path": "src/app/(admin)/admin/audit/page.tsx",
+    "sha256": "d73efec97a4e50d6784f71beb306004e0ff02f524aae72c5965e9f9991bd2845",
+    "bytes": 121
+  },
+  {
+    "path": "src/app/(admin)/admin/backups/page.tsx",
+    "sha256": "7167111bfa4508d14267c11d12a2f1c4c3384e67733ca785da2b3ab8791146b9",
+    "bytes": 123
+  },
+  {
+    "path": "src/app/(admin)/admin/calendar/page.tsx",
+    "sha256": "23de9ebd0d743dccbb63a4687047f12b0fdcba12ee49b1ed4b98c7778c004bdd",
+    "bytes": 203
+  },
+  {
+    "path": "src/app/(admin)/admin/contact-messages/page.tsx",
+    "sha256": "ab5e630c30fb00a9a5536e6ef5aac77aed1bdaa63b835ec0b475936e99dabd15",
+    "bytes": 372
+  },
+  {
+    "path": "src/app/(admin)/admin/doctors/page.tsx",
+    "sha256": "75e39be8223b3100d2670c31f5a7219fcb6761caa172409a6776d9a7f4789389",
+    "bytes": 119
+  },
+  {
+    "path": "src/app/(admin)/admin/media/page.tsx",
+    "sha256": "795ddcc50ea647adad6fda9caa2e8de82280255b180f1587ed6b72e1ee6e7be3",
+    "bytes": 126
+  },
+  {
+    "path": "src/app/(admin)/admin/page.tsx",
+    "sha256": "757a47f02ae58ca481ee993adf33aa0c13ab1df1f8154f435014e0e4b07da67e",
+    "bytes": 216
+  },
+  {
+    "path": "src/app/(admin)/admin/patients/page.tsx",
+    "sha256": "553fae758dd1270ef375afc8a4438b42eea2bcc9126ad545245a040d15b8b562",
+    "bytes": 216
+  },
+  {
+    "path": "src/app/(admin)/admin/reports/page.tsx",
+    "sha256": "f6485836bd090276deb45b8c1d3edfd8929cbda807c5beffe731b49743664176",
+    "bytes": 123
+  },
+  {
+    "path": "src/app/(admin)/admin/results/page.tsx",
+    "sha256": "838d5adafee110be6ec09284c0119f206da86a4cffddf3e995af690ec7d9c9db",
+    "bytes": 214
+  },
+  {
+    "path": "src/app/(admin)/admin/site-content/page.tsx",
+    "sha256": "347f64ecd90856f7404834d516458adedcb65a4934c5cf5a4ff77f1f5fc46795",
+    "bytes": 124
+  },
+  {
+    "path": "src/app/(admin)/admin/waitlist/page.tsx",
+    "sha256": "7a1e0d6607f32c5fb0fcf7e8b54b5648128e0d146fb8c3001eff879af5d6e1a0",
+    "bytes": 209
+  },
+  {
+    "path": "src/app/(admin)/layout.tsx",
+    "sha256": "e7a45bc7fb0bd554fe2f49e0390584af05287b67043dad6bdabb673b2f7e12b0",
+    "bytes": 699
+  },
+  {
+    "path": "src/app/(patient)/layout.tsx",
+    "sha256": "3a392cc9333173095db42693004443d170aee88ff49ec1a191089ef26189bbc0",
+    "bytes": 703
+  },
+  {
+    "path": "src/app/(patient)/portal/appointments/page.tsx",
+    "sha256": "9ad13e5d4056eebd8de9927db16b5216a5ac9e2ea02f52f0155235d33ce86382",
+    "bytes": 228
+  },
+  {
+    "path": "src/app/(patient)/portal/history/page.tsx",
+    "sha256": "941ee54b0fb7c4c1cafbea494bc9b2f0cf6201e09e34b67b7ba91838a46c6ae8",
+    "bytes": 236
+  },
+  {
+    "path": "src/app/(patient)/portal/notifications/page.tsx",
+    "sha256": "63ad6808bebf19b4adab0e3d9c1462441425c81bd2926cc94bfe3a21024308a8",
+    "bytes": 135
+  },
+  {
+    "path": "src/app/(patient)/portal/page.tsx",
+    "sha256": "b04367b46a96ab588aa91ffa8d15127545ae9230c33f9be35b1188fa8f7eeb5b",
+    "bytes": 220
+  },
+  {
+    "path": "src/app/(patient)/portal/profile/page.tsx",
+    "sha256": "66da7d23d3cafffb7177854eceb4fe08717057d8c8bcfbae31a1df36fb1c802c",
+    "bytes": 133
+  },
+  {
+    "path": "src/app/(patient)/portal/results/page.tsx",
+    "sha256": "54f3d998097e79805c506cbdba458ff911ca560bfba5db18f43f7d1ed7dd828c",
+    "bytes": 218
+  },
+  {
+    "path": "src/app/(patient)/portal/waitlist/page.tsx",
+    "sha256": "7a1e0d6607f32c5fb0fcf7e8b54b5648128e0d146fb8c3001eff879af5d6e1a0",
+    "bytes": 209
+  },
+  {
+    "path": "src/components/workspace/admin.tsx",
+    "sha256": "0e3e40026d0f8d6a726094e980a00823c8cbbeef23db2492364ff4697a203bf6",
+    "bytes": 37340
+  },
+  {
+    "path": "src/components/workspace/calendar-appointment.tsx",
+    "sha256": "21c926eb19f693b4f64100c62122589e83a67fde38fc1357273ebabd317531e0",
+    "bytes": 5289
+  },
+  {
+    "path": "src/components/workspace/calendar.module.css",
+    "sha256": "35369b530260460f0fbc37b9a7ec102fab449933493f0d6ccd1cf649fb825e92",
+    "bytes": 6714
+  },
+  {
+    "path": "src/components/workspace/cms.css",
+    "sha256": "8e34a81e56bb545d8e6874a8082c8af431f5adccdb4f671be547cc0f9a5beed3",
+    "bytes": 7678
+  },
+  {
+    "path": "src/components/workspace/cms.tsx",
+    "sha256": "b947c7285751e25e6d0127befda3a2c3d82f22d8cdfe1a1c1553ffb9be2566c1",
+    "bytes": 27825
+  },
+  {
+    "path": "src/components/workspace/contact-alert.tsx",
+    "sha256": "000a1f9ebe0352e85e1b163d565e0b89659e6915e2869ab53735d9b352256940",
+    "bytes": 1035
+  },
+  {
+    "path": "src/components/workspace/contact-inbox.module.css",
+    "sha256": "6a75b65cbfbf8506cdb3f8e39b1ffc71e67d9b42dad563cb8867f4300667ce56",
+    "bytes": 2450
+  },
+  {
+    "path": "src/components/workspace/contact-inbox.tsx",
+    "sha256": "2897ab559db780b7480fa3864b4d80a917012ef1e83cdcbd76ed9327c3305434",
+    "bytes": 6281
+  },
+  {
+    "path": "src/components/workspace/operations.tsx",
+    "sha256": "098797c6956b43bfb8664be80a6ec501243856fbbc6c5c3e17f9b0dd2899c0bc",
+    "bytes": 32094
+  },
+  {
+    "path": "src/components/workspace/pages.tsx",
+    "sha256": "7fc75d8a1729dca901e48103f2636a6c91d53f85fd9bacfcab65de78c0ced198",
+    "bytes": 24513
+  },
+  {
+    "path": "src/components/workspace/patient-overview.tsx",
+    "sha256": "d266a7fc2750aeff5f9e21870c64cc6ddf529045a5acf6a27c0e1b58bce80e1b",
+    "bytes": 7076
+  },
+  {
+    "path": "src/components/workspace/portal-artwork.tsx",
+    "sha256": "262247e1df78fc3d1636d59efa30bbc600b37eb67d3adef509b059cfd3ff76c5",
+    "bytes": 1231
+  },
+  {
+    "path": "src/components/workspace/portal-backdrop.tsx",
+    "sha256": "f3ab5995fa53d64302e22421262833a59be90e0fda119e3ee13ee74a4ddeef18",
+    "bytes": 1123
+  },
+  {
+    "path": "src/components/workspace/portal-shader.tsx",
+    "sha256": "7fa5de156f96ecb82e59a441efde979b910c7242f7ec3f6a55c0845e1a5824e5",
+    "bytes": 862
+  },
+  {
+    "path": "src/components/workspace/portal.css",
+    "sha256": "e08f7da30420412ed89241fcf6421b069299d6f25f595e9cdde1246296123f0a",
+    "bytes": 28437
+  },
+  {
+    "path": "src/components/workspace/shared.tsx",
+    "sha256": "b5f16bbaf409d0e8bd6339a4cd87a662ae2cf1bb86a49539dca984925eec4a6e",
+    "bytes": 13027
+  },
+  {
+    "path": "src/components/workspace/shell.tsx",
+    "sha256": "58f3b23342901d99a3eacdbc6f06bbad5da24079b9c3abb93717df8d7b7f7179",
+    "bytes": 12939
+  },
+  {
+    "path": "src/components/workspace/staff-overview.tsx",
+    "sha256": "eccf2e95d8819afdd34ebc1ec046cbb089c23e1c91c3b82c4812e4763e8382e4",
+    "bytes": 7408
+  },
+  {
+    "path": "src/components/workspace/workspace.css",
+    "sha256": "94895a4268d9e3a3741bcaea56d7c7f015dabf6052d70c240b7dbff29759fa02",
+    "bytes": 13568
+  },
+  {
+    "path": "src/lib/auth-navigation.ts",
+    "sha256": "4447b33dd631612c2d45328ed211511de97ebfde38392efc117f74ed0fab09c8",
+    "bytes": 173
+  },
+  {
+    "path": "src/lib/constants.ts",
+    "sha256": "14beb1c6498b2fbc23d8e5b418c80a027eac55a9bc782f09c67d042b156e8b0f",
+    "bytes": 1446
+  },
+  {
+    "path": "src/lib/content/faq.ts",
+    "sha256": "ae91ea507566374fae5b3a4ece035d02cfc7f3419a2882c6d2b5c391e65d010c",
+    "bytes": 5506
+  },
+  {
+    "path": "src/lib/content/patient-pages.ts",
+    "sha256": "2467797a8b941251329de7537baffe0216c453300ecc1d4c0d70fe339d39f752",
+    "bytes": 32897
+  },
+  {
+    "path": "src/lib/content/site-settings.ts",
+    "sha256": "addab3f2438852ebbcd3dd4b79ffec0b69f8a902f7ff93a2cad8f0cb2241738a",
+    "bytes": 1899
+  },
+  {
+    "path": "src/types/database.ts",
+    "sha256": "d7b62ee2b97589c137eac4b507c30794bab455506270b094a3ab2f37040628e9",
+    "bytes": 2729
+  }
+]

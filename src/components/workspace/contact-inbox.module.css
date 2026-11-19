@@ -1,0 +1,27 @@
+.email { display: block; overflow-wrap: anywhere; font-size: 0.85rem; }
+.subject { min-width: 150px; max-width: 320px; overflow-wrap: anywhere; white-space: normal; }
+.status { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; background: #dfebfc; color: #194887; }
+.status[data-status="in_progress"] { background: #fff0cd; color: #70470a; }
+.status[data-status="resolved"] { background: #d9f0e8; color: #1c5846; }
+.unread { display: block; margin-top: 4px; font-size: 0.75rem; font-weight: 600; color: #0752ce; }
+.dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid #b8cce2; border-radius: 18px; background: #f5f9ff; color: #143457; box-shadow: 0 20px 60px -20px rgb(20 52 87 / 45%); overflow-y: auto; overscroll-behavior: contain; }
+.dialog::backdrop { background: rgb(10 34 64 / 45%); }
+.detail { padding: 24px; }
+.detail header { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.detail header > div { min-width: 0; }
+.detail h2 { font-size: 1.4rem; line-height: 1.25; overflow-wrap: anywhere; margin-top: 6px; }
+.detail header p, .note { color: #2c4663; font-size: 0.85rem; }
+.detail button, .detail a { min-height: 44px; }
+.detail button { border: 1px solid #b8cce2; padding: 8px 12px; border-radius: 8px; background: white; cursor: pointer; }
+.detail header button { display: grid; place-items: center; flex-shrink: 0; width: 44px; }
+.detail button:disabled { opacity: 0.6; cursor: wait; }
+.detail :focus-visible { outline: 2px solid #0752ce; outline-offset: 3px; }
+.detail dl { display: grid; gap: 12px; margin: 20px 0; }
+.detail dt { font-size: 0.8rem; color: #2c4663; }
+.detail dd { overflow-wrap: anywhere; }
+.detail dd a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.message { padding-block: 20px; border-block: 1px solid #c6d8ea; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.actions a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #b8cce2; border-radius: 8px; color: #0752ce; background: white; text-decoration: none; }
+.note { margin-top: 16px; }
+@media (max-width: 600px) { .detail { padding: 18px; } .detail h2 { font-size: 1.2rem; } }
