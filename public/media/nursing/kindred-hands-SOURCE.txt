@@ -1,0 +1,16 @@
+The user supplied this photographic hand sheet in their
+"Kindred - Dot-Matrix Hands Hero" recreation prompt on 2026-11-19.
+
+Source URL supplied by the user:
+https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261030_025250_100df7b8-31fd-4614-aa4a-c1b7d5b6b273.png&w=1600&q=85
+
+Local source: kindred-hands-sheet.webp (1600 x 905).
+Adaptation: four photographic crops rendered as blue dot-matrix hands
+on the Nursing Service hero, using the supplied motion and pose-dissolve
+algorithm. Hospital typography and page content remain separate.
+
+Static derivative: kindred-hands-blueprint.webp, built by
+scripts/build-nursing-halftone.py.
+
+No license was provided with the source prompt. This note records the
+source and adaptation; it does not assert a third-party license.

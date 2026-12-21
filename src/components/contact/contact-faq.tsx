@@ -1,17 +1,26 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+
 
 import { useId, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { ChevronDown } from "lucide-react";
 import { CONTACT_FAQS } from "@/lib/content/faq";
 import { cn } from "@/lib/utils";
 
-export function ContactFaq() {
+export function ContactFaq({ initialOpenId = CONTACT_FAQS[0]?.id ?? null, openId: controlledOpenId, onOpenChange }: {
+  initialOpenId?: string | null;
+  openId?: string | null;
+  onOpenChange?: (id: string | null) => void;
+}) {
   const baseId = useId();
-  const [openId, setOpenId] = useState<string | null>(CONTACT_FAQS[0]?.id ?? null);
+  const [internalOpenId, setOpenId] = useState<string | null>(initialOpenId);
+  const openId = controlledOpenId === undefined ? internalOpenId : controlledOpenId;
 
   function toggle(id: string) {
-    setOpenId((prev) => (prev === id ? null : id));
+    const next = openId === id ? null : id;
+    setOpenId(next);
+    onOpenChange?.(next);
   }
 
   return (
@@ -20,15 +29,10 @@ export function ContactFaq() {
         <div className="contact-faq-heading">
           <div className="contact-title-chips">
             <span className="contact-cube" aria-hidden="true" />
-            <p className="contact-faq-eyebrow">Οδηγός ασθενών</p>
+            <p className="contact-faq-eyebrow"><T>{"Οδηγός ασθενών"}</T></p>
           </div>
-          <h2 id={`${baseId}-heading`} className="contact-faq-h2">
-            Συχνές ερωτήσεις
-          </h2>
-          <p className="contact-faq-lead">
-            Απαντήσεις για ραντεβού, επίσκεψη και γραμματεία. Για ό,τι δεν καλύπτεται εδώ,
-            χρησιμοποιήστε τη φόρμα επάνω ή καλέστε τη γραμματεία.
-          </p>
+          <h2 id={`${baseId}-heading`} className="contact-faq-h2"><T>{"Συχνές ερωτήσεις"}</T></h2>
+          <p className="contact-faq-lead"><T>{"Απαντήσεις για ραντεβού, επίσκεψη και γραμματεία. Για ό,τι δεν καλύπτεται εδώ, χρησιμοποιήστε τη φόρμα επικοινωνίας ή καλέστε τη γραμματεία."}</T></p>
         </div>
 
         <div className="contact-faq-list">
@@ -50,7 +54,7 @@ export function ContactFaq() {
                   aria-controls={panelId}
                   onClick={() => toggle(item.id)}
                 >
-                  <span className="contact-faq-q">{item.question}</span>
+                  <span className="contact-faq-q"><T>{item.question}</T></span>
                   <span className="contact-faq-icon" aria-hidden="true">
                     <ChevronDown className="size-[1.1em]" strokeWidth={2.25} />
                   </span>
@@ -64,7 +68,7 @@ export function ContactFaq() {
                 >
                   <div className="contact-faq-answer">
                     {item.answer.map((p) => (
-                      <p key={p}>{p}</p>
+                      <p key={p}><T>{p}</T></p>
                     ))}
                   </div>
                 </div>
@@ -73,11 +77,10 @@ export function ContactFaq() {
           })}
         </div>
 
-        <p className="contact-faq-more">
-          Δείτε επίσης τις{" "}
-          <Link href="/guidelines">οδηγίες ασθενών</Link>
-          {" "}και τους{" "}
-          <Link href="/eligibility">δικαιούχους</Link>.
+        <p className="contact-faq-more"><T>{"Δείτε επίσης τις"}</T><T>{" "}</T>
+          <Link href="/guidelines"><T>{"οδηγίες ασθενών"}</T></Link>
+          <T>{" "}</T><T>{"και τους"}</T><T>{" "}</T>
+          <Link href="/eligibility"><T>{"δικαιούχους"}</T></Link>.
         </p>
       </div>
     </section>

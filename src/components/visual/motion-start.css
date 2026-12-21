@@ -1,0 +1,14 @@
+/* Set before the first paint; without JavaScript the source content stays visible. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="enabled"] :is([data-org-reveal], [data-patient-reveal], [data-patient-object], [data-pye-reveal], [data-nursing-reveal], [data-home-reveal]):not([data-reveal-state="visible"]) {
+    opacity: 0;
+  }
+
+  html[data-motion="enabled"] :is(.hospital-hero-title, .hospital-hero-title-on-image, .hospital-hero-lead, .hospital-mission-title > span, .hospital-mission-intro, .hospital-mission-follow p, .hospital-team-title, [data-mission-lines]):not([data-text-ready="true"]) {
+    visibility: hidden;
+  }
+
+  html[data-motion="enabled"] :is([data-org-reveal], [data-patient-reveal], [data-pye-reveal], [data-nursing-reveal], [data-home-reveal]):focus-within {
+    opacity: 1;
+  }
+}

@@ -1,13 +1,18 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
 
-import Link from "next/link";
+
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { FormStepper } from "@/components/forms/form-stepper";
 import { Button } from "@/components/ui/button";
 import { RATING_5, type FeedbackFormDef, type FormField } from "@/lib/content/feedback-forms";
 import { cn } from "@/lib/utils";
+import { BotProtection } from "./bot-protection";
+import { fieldError, fieldVisible, validateFeedback } from "@/lib/validations/feedback";
 
 const fieldClass =
   "ff-field flex min-h-12 w-full rounded-[3px] border border-[var(--blue)]/15 bg-white px-4 py-3 text-base text-[var(--blue)] placeholder:text-[var(--blue)]/35 outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[var(--blue)] focus-visible:shadow-[0_0_0_3px_rgba(11,61,145,0.18)]";
@@ -17,9 +22,9 @@ const labelClass = "mb-2 block text-sm font-medium text-[var(--blue)]/75";
 function FieldErrorMark({ show }: { show?: boolean }) {
   if (!show) return null;
   return (
-    <span className="ff-error-mark" aria-hidden="true" title="Υποχρεωτικό πεδίο">
+    <Localized as="span" className="ff-error-mark" aria-hidden="true" title="Υποχρεωτικό πεδίο">
       !
-    </span>
+    </Localized>
   );
 }
 
@@ -39,7 +44,7 @@ function FieldLabel({
   const content = (
     <>
       <span className="inline-flex items-center gap-2">
-        {label}
+        <T>{label}</T>
         {required ? <span className="text-[var(--emergency)]">*</span> : null}
         <FieldErrorMark show={invalid} />
       </span>
@@ -47,12 +52,12 @@ function FieldLabel({
   );
 
   if (asLegend) {
-    return <legend className={cn(labelClass, invalid && "ff-label--invalid")}>{content}</legend>;
+    return <legend className={cn(labelClass, invalid && "ff-label--invalid")}><T>{content}</T></legend>;
   }
 
   return (
     <label className={cn(labelClass, invalid && "ff-label--invalid")} htmlFor={htmlFor}>
-      {content}
+      <T>{content}</T>
     </label>
   );
 }
@@ -111,14 +116,15 @@ function FormSelect({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
-          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? `${id}-invalid` : undefined}
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="ff-select__value">{display}</span>
+          <span className="ff-select__value"><T>{display}</T></span>
           <ChevronDown className="ff-select__chevron" strokeWidth={2.25} aria-hidden="true" />
         </button>
+        {invalid && <span id={`${id}-invalid`} className="sr-only"><T>Ελέγξτε το πεδίο.</T></span>}
         {open ? (
-          <ul id={listId} role="listbox" className="ff-select__menu" aria-label={label}>
+          <Localized as="ul" id={listId} role="listbox" className="ff-select__menu" aria-label={label}>
             <li role="option" aria-selected={!value}>
               <button
                 type="button"
@@ -128,7 +134,7 @@ function FormSelect({
                   setOpen(false);
                 }}
               >
-                {placeholder}
+                <T>{placeholder}</T>
               </button>
             </li>
             {options.map((opt) => {
@@ -143,23 +149,17 @@ function FormSelect({
                       setOpen(false);
                     }}
                   >
-                    {opt}
+                    <T>{opt}</T>
                   </button>
                 </li>
               );
             })}
-          </ul>
+          </Localized>
         ) : null}
       </div>
       <input type="hidden" name={name} value={value} />
     </div>
   );
-}
-
-function fieldVisible(field: FormField, values: Record<string, string>): boolean {
-  if (field.type === "section") return true;
-  if (!("when" in field) || !field.when) return true;
-  return field.when.equals.includes(values[field.when.field] ?? "");
 }
 
 function ChoiceGroup({
@@ -184,7 +184,7 @@ function ChoiceGroup({
   return (
     <fieldset className={cn("min-w-0", invalid && "ff-field-wrap--invalid")} data-field={name}>
       <FieldLabel label={label} required={required} invalid={invalid} asLegend />
-      <div
+      <Localized as="div"
         className={cn(
           "grid gap-2",
           columns === 2 && "sm:grid-cols-2",
@@ -207,11 +207,11 @@ function ChoiceGroup({
               onClick={() => onChange(name, opt)}
               className={cn("ff-choice", selected && "ff-choice--selected", invalid && !selected && "ff-choice--invalid")}
             >
-              {opt}
+              <T>{opt}</T>
             </button>
           );
         })}
-      </div>
+      </Localized>
     </fieldset>
   );
 }
@@ -232,7 +232,7 @@ function FieldControl({
   if (field.type === "section") {
     return (
       <h3 className="border-t border-[var(--blue)]/10 pt-6 text-base font-semibold text-[var(--blue)]">
-        {field.title}
+        <T>{field.title}</T>
       </h3>
     );
   }
@@ -274,7 +274,7 @@ function FieldControl({
     return (
       <fieldset className={cn("min-w-0", invalid && "ff-field-wrap--invalid")} data-field={field.name}>
         <FieldLabel label={field.label} required={field.required} invalid={invalid} asLegend />
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={field.label}>
+        <Localized as="div" className="flex flex-wrap gap-2" role="radiogroup" aria-label={field.label}>
           {options.map((opt) => {
             const selected = value === opt;
             return (
@@ -286,11 +286,11 @@ function FieldControl({
                 onClick={() => onChange(field.name, opt)}
                 className={cn("ff-choice ff-choice--score", selected && "ff-choice--selected")}
               >
-                {opt}
+                <T>{opt}</T>
               </button>
             );
           })}
-        </div>
+        </Localized>
       </fieldset>
     );
   }
@@ -314,7 +314,7 @@ function FieldControl({
     return (
       <div className={cn("min-w-0", invalid && "ff-field-wrap--invalid")} data-field={field.name}>
         <FieldLabel htmlFor={id} label={field.label} required={field.required} invalid={invalid} />
-        <textarea
+        <Localized as="textarea"
           id={id}
           name={field.name}
           required={field.required}
@@ -322,7 +322,7 @@ function FieldControl({
           value={value}
           rows={5}
           aria-invalid={invalid || undefined}
-          onChange={(e) => onChange(field.name, e.target.value)}
+          onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(field.name, e.target.value)}
           className={cn(fieldClass, "min-h-[8rem] resize-y", invalid && "ff-field--invalid")}
         />
       </div>
@@ -349,16 +349,14 @@ function FieldControl({
           className="mt-0.5 size-4 shrink-0 accent-[var(--blue)]"
         />
         <span className="inline-flex flex-wrap items-center gap-2">
-          {field.label}
+          <T>{field.label}</T>
           {field.required ? <span className="text-[var(--emergency)]">*</span> : null}
           <FieldErrorMark show={invalid} />
           {field.name === "privacy" ? (
             <>
-              {" "}
+              <T>{" "}</T>
               (
-              <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--blue)]">
-                απόρρητο
-              </Link>
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--blue)]"><T>{"απόρρητο"}</T></Link>
               )
             </>
           ) : null}
@@ -380,7 +378,7 @@ function FieldControl({
           max={field.max}
           value={value}
           aria-invalid={invalid || undefined}
-          onChange={(e) => onChange(field.name, e.target.value)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(field.name, e.target.value)}
           className={cn(fieldClass, invalid && "ff-field--invalid")}
         />
       </div>
@@ -391,7 +389,7 @@ function FieldControl({
     return (
       <div className={cn("min-w-0", invalid && "ff-field-wrap--invalid")} data-field={field.name}>
         <FieldLabel htmlFor={id} label={field.label} required={field.required} invalid={invalid} />
-        <input
+        <Localized as="input"
           id={id}
           name={field.name}
           type={field.type}
@@ -399,7 +397,7 @@ function FieldControl({
           placeholder={field.placeholder}
           value={value}
           aria-invalid={invalid || undefined}
-          onChange={(e) => onChange(field.name, e.target.value)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(field.name, e.target.value)}
           className={cn(fieldClass, invalid && "ff-field--invalid")}
         />
       </div>
@@ -420,11 +418,17 @@ function focusField(name: string) {
 }
 
 export function StepForm({ form }: { form: FeedbackFormDef }) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [stepIndex, setStepIndex] = useState(0);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [errorField, setErrorField] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [captcha, setCaptcha] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const submissionId = useRef<string | null>(null);
+  const submitting = useRef(false);
 
   const step = form.steps[stepIndex];
   const total = form.steps.length;
@@ -437,15 +441,16 @@ export function StepForm({ form }: { form: FeedbackFormDef }) {
 
   function setValue(name: string, value: string) {
     setValues((prev) => ({ ...prev, [name]: value }));
+    submissionId.current = null;
+    setError("");
     if (errorField === name) setErrorField(null);
   }
 
   function firstMissingField(): string | null {
     for (const field of visibleFields) {
       if (field.type === "section") continue;
-      if (!field.required) continue;
       const v = values[field.name]?.trim() ?? "";
-      if (!v) return field.name;
+      if (fieldError(field, v)) return field.name;
     }
     return null;
   }
@@ -464,49 +469,88 @@ export function StepForm({ form }: { form: FeedbackFormDef }) {
   function goNext() {
     if (!validateStep()) return;
     setStepIndex((i) => Math.min(i + 1, total - 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   }
 
   function goPrev() {
     setErrorField(null);
     setStepIndex((i) => Math.max(i - 1, 0));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   }
 
   function goToStep(index: number) {
     if (index >= stepIndex) return;
     setErrorField(null);
     setStepIndex(index);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   }
 
-  function onSubmit(e: FormEvent) {
+  function scrollToForm() {
+    rootRef.current?.scrollIntoView({ block: "start", behavior: prefersReducedMotion ? "instant" : "smooth" });
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!validateStep()) return;
-    setStatus("done");
+    if (submitting.current) return;
+    const result = validateFeedback(form, values);
+    if (!result.answers) {
+      setStepIndex(result.step ?? 0);
+      setErrorField(result.errorField ?? null);
+      setError("Ελέγξτε τα υποχρεωτικά πεδία και τη μορφή των στοιχείων σας.");
+      return;
+    }
+    if (!captcha) { setError("Ολοκληρώστε τον έλεγχο προστασίας πριν την υποβολή."); return; }
+    submissionId.current ??= crypto.randomUUID();
+    submitting.current = true;
+    setStatus("sending");
+    setError("");
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId: submissionId.current, formId: form.id, answers: values, altcha: captcha, website: new FormData(e.currentTarget).get("website") ?? "" }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const data = await response.json();
+      if (!response.ok || data.ok !== true) {
+        setError(data.error === "rate_limited" ? "Έχουν υποβληθεί πολλά αιτήματα. Δοκιμάστε ξανά σε λίγα λεπτά." : "Η υποβολή δεν ολοκληρώθηκε. Τα στοιχεία σας παραμένουν στη φόρμα· δοκιμάστε ξανά.");
+        setStatus("idle");
+      } else {
+        setValues({});
+        setStatus("done");
+        scrollToForm();
+      }
+    } catch {
+      setError("Δεν ήταν δυνατή η επιβεβαίωση της υποβολής. Δοκιμάστε ξανά χωρίς να αλλάξετε τα στοιχεία, για να αποφευχθεί διπλή καταχώριση.");
+      setStatus("idle");
+    } finally {
+      submitting.current = false;
+      setCaptcha("");
+      setCaptchaAttempt(v => v + 1);
+    }
   }
 
   if (status === "done") {
     return (
       <div className="ff-shell mx-auto mt-10 w-full max-w-[42rem]" role="status">
         <div className="ff-card p-8 text-center sm:p-10">
-          <p className="text-2xl font-semibold text-[var(--blue)]">Ευχαριστούμε</p>
-          <p className="mx-auto mt-3 max-w-prose text-[var(--blue)]/75">
-            Η απάντησή σας καταχωρήθηκε. Συμβάλατε στην προσπάθεια βελτίωσης των υπηρεσιών του ΝΝΚ.
-          </p>
+          <p className="text-2xl font-semibold text-[var(--blue)]"><T>Η υποβολή σας καταχωρίστηκε.</T></p>
+          <p className="mx-auto mt-3 max-w-prose text-[var(--blue)]/75"><T>Ευχαριστούμε. Η αρμόδια υπηρεσία του ΝΝΚ μπορεί πλέον να διαβάσει την υποβολή σας.</T></p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ff-shell mx-auto mt-10 w-full max-w-[42rem]">
+    <div ref={rootRef} className="ff-shell mx-auto mt-10 w-full max-w-[42rem] scroll-mt-28">
       <div className="ff-card overflow-hidden">
         <div className="border-b border-[var(--blue)]/10 px-5 py-6 sm:px-8">
+          <p className="mb-5 text-sm text-[var(--blue)]/75" role="note"><T>Η υποβολή παραλαμβάνεται από την αρμόδια υπηρεσία του ΝΝΚ. Μην συμπεριλάβετε διαγνώσεις, εξετάσεις ή αριθμούς μητρώου.</T></p>
           <FormStepper steps={form.steps} activeStep={stepIndex} onStepSelect={goToStep} />
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
+        <form onSubmit={onSubmit} noValidate aria-busy={status === "sending"} className="flex flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
+          <fieldset disabled={status === "sending"} className="contents">
+          <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={stepIndex}
@@ -518,10 +562,10 @@ export function StepForm({ form }: { form: FeedbackFormDef }) {
             >
               <div className="text-center">
                 <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--blue)] sm:text-2xl">
-                  {step.title}
+                  <T>{step.title}</T>
                 </h2>
                 {step.description ? (
-                  <p className="mt-2 text-sm text-[var(--blue)]/65">{step.description}</p>
+                  <p className="mt-2 text-sm text-[var(--blue)]/65"><T>{step.description}</T></p>
                 ) : null}
               </div>
 
@@ -538,6 +582,8 @@ export function StepForm({ form }: { form: FeedbackFormDef }) {
             </motion.div>
           </AnimatePresence>
 
+          {isLast && <><p className="text-sm text-[var(--blue)]/75"><T>Με την υποβολή επιβεβαιώνετε ότι διαβάσατε την</T>{" "}<Link href="/privacy" className="underline"><T>Πολιτική Απορρήτου</T></Link>.</p><BotProtection purpose="feedback" onVerified={setCaptcha} resetKey={captchaAttempt} /></>}
+          {error && <p role="alert" className="text-sm text-[var(--emergency)]"><T>{error}</T></p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--blue)]/10 pt-6">
             <Button
               type="button"
@@ -547,25 +593,25 @@ export function StepForm({ form }: { form: FeedbackFormDef }) {
               onClick={goPrev}
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
-              <span className="pl-1">Πίσω</span>
+              <span className="pl-1"><T>{"Πίσω"}</T></span>
             </Button>
 
-            <p className="text-sm text-[var(--blue)]/55">
-              Βήμα {stepIndex + 1} από {total}
+            <p className="text-sm text-[var(--blue)]/55"><T>{"Βήμα "}</T><T>{stepIndex + 1}</T><T>{" από "}</T><T>{total}</T>
             </p>
 
             {isLast ? (
-              <Button type="submit" variant="default">
-                <span className="pr-1">{form.submitLabel ?? "Υποβολή"}</span>
+      <Button key="submit" type="submit" variant="default">
+                <span className="pr-1"><T>{status === "sending" ? "Υποβολή…" : form.submitLabel ?? "Υποβολή φόρμας"}</T></span>
                 <ChevronRight className="size-4" aria-hidden="true" />
               </Button>
             ) : (
-              <Button type="button" variant="default" onClick={goNext}>
-                <span className="pr-1">Συνέχεια</span>
+              <Button key="next" type="button" variant="default" onClick={goNext}>
+                <span className="pr-1"><T>{"Συνέχεια"}</T></span>
                 <ChevronRight className="size-4" aria-hidden="true" />
               </Button>
             )}
           </div>
+          </fieldset>
         </form>
       </div>
     </div>

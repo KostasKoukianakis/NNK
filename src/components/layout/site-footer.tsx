@@ -1,165 +1,140 @@
 "use client";
+import { LocalizedLink as CmsLink } from "@/components/i18n/localized";
 
-import Link from "next/link";
-import { FormEvent, useState } from "react";
+
+import { PATIENT_SERVICES } from "@/lib/constants";
+import { useCms } from "@/components/cms/provider";
+
+import { useId, useState } from "react";
+import { ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
+import { LocalizedImage as Image, LocalizedLink as Link } from "@/components/i18n/localized";
 import { HOSPITAL } from "@/lib/constants";
 import { formatPhoneHref } from "@/lib/utils";
+import { HospitalVideoFooter } from "./hospital-video-footer";
+import styles from "./site-footer.module.css";
 
-const MENUS = [
+type FooterLink = { href: string; label: string; children?: readonly FooterLink[] };
+
+const HOSPITAL_LINKS: readonly FooterLink[] = [
+  { href: "/hospital", label: "Το νοσοκομείο" },
+  { href: "/hospital#apostoli", label: "Αποστολή" },
+  { href: "/organization", label: "Οργάνωση" },
+];
+
+const PATIENT_LINKS: readonly FooterLink[] = [
   {
-    title: "Νοσοκομείο",
-    links: [
-      { href: "/", label: "Αρχική" },
-      { href: "/about", label: "Το νοσοκομείο" },
-      { href: "/mission", label: "Αποστολή" },
-      { href: "/organization", label: "Οργάνωση" },
-      { href: "/departments", label: "Κλινικές" },
-      { href: "/contact", label: "Επικοινωνία" },
-    ],
-  },
-  {
-    title: "Υπηρεσίες",
-    links: [
-      { href: "/outpatient", label: "Εξωτερικά ιατρεία" },
-      { href: "/emergency", label: "Επείγοντα" },
-      { href: "/departments/ypervariki", label: "Υπερβαρική" },
+    href: "/outpatient", label: "Εξωτερικά ιατρεία",
+    children: [
+      { href: "/outpatient#op-clinics-heading", label: "Πρόγραμμα ιατρείων" },
       { href: "/eligibility", label: "Δικαιούχοι" },
       { href: "/admission", label: "Εισαγωγή" },
-      { href: "/portal", label: "Portal" },
-      { href: "/phones", label: "Τηλέφωνα" },
-    ],
-  },
-  {
-    title: "Ενημέρωση",
-    links: [
-      { href: "/announcements", label: "Ανακοινώσεις" },
       { href: "/guidelines", label: "Οδηγίες" },
     ],
   },
-  {
-    title: "Επικοινωνία",
-    links: [
-      {
-        href: formatPhoneHref(HOSPITAL.phones.emergency[0]),
-        label: `Επείγοντα ${HOSPITAL.phones.emergency[0]}`,
-      },
-      {
-        href: formatPhoneHref(HOSPITAL.phones.appointments[0]),
-        label: `Ραντεβού ${HOSPITAL.phones.appointments[0]}`,
-      },
-      {
-        href: formatPhoneHref(HOSPITAL.phones.hyperbaric),
-        label: `Υπερβαρική ${HOSPITAL.phones.hyperbaric}`,
-      },
-    ],
-  },
-] as const;
+  { href: "/access", label: "Πρόσβαση" },
+  { href: "/phones", label: "Τηλέφωνα" },
+];
 
-const LEGAL = [
-  { href: "/privacy", label: "Προστασία δεδομένων" },
+const PRIMARY_LINKS: readonly FooterLink[] = [
+  { href: "/departments", label: "ΔΙΥ" },
+  { href: "/announcements", label: "Ανακοινώσεις" },
+  { href: "/contribution", label: "Κοινωνική προσφορά" },
   { href: "/rights", label: "Δικαιώματα" },
-  { href: "/privacy", label: "Cookies" },
-] as const;
+  { href: "/contact", label: "Επικοινωνία" },
+  { href: PATIENT_SERVICES.home, label: "Ο λογαριασμός μου" },
+  { href: "/login?mode=staff", label: "Σύνδεση προσωπικού" },
+];
 
-export function SiteFooter() {
-  const year = new Date().getFullYear();
-  const [status, setStatus] = useState<"idle" | "done">("idle");
+const SECONDARY_LINKS: readonly FooterLink[] = [
+  { href: "/p/asthenis/lista-cheirourgeiou", label: "Λίστα χειρουργείου" },
+  { href: "/departments/ypervariki", label: "Υπερβαρική" },
+  { href: "/p/farmakeio", label: "Στρατιωτικό φαρμακείο" },
+];
 
-  function onSubscribe(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // Newsletter only — no health data. Wire to backend when ready.
-    setStatus("done");
-  }
+const LEGAL_LINKS: readonly FooterLink[] = [
+  { href: "/p/asthenis/parapona", label: "Παράπονα και υποδείξεις" },
+  { href: "/rights", label: "Δικαιώματα ασθενών" },
+  { href: "/privacy", label: "Πολιτική απορρήτου" },
+];
+
+function FooterGroup({ title, links }: { title: string; links: readonly FooterLink[] }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
 
   return (
-    <footer className="footer mt-auto bg-[var(--black)] text-white">
-      <div className="wrapper-footer">
-        <div className="flex-footer">
-          <div className="subscribe-newsletter">
-            <form className="form-subscribe" onSubmit={onSubscribe}>
-              <div className="title-subscribe">
-                Μιλήστε με
-                <br />
-                τη γραμματεία του ΝΝΚ
-              </div>
-              {status === "done" ? (
-                <p className="thanks-footer">
-                  Ευχαριστούμε. Θα επικοινωνήσουμε για ενημερώσεις — όχι για δεδομένα υγείας.
-                </p>
-              ) : (
-                <div className="subscribe-form">
-                  <input
-                    className="input-field"
-                    type="email"
-                    name="email"
-                    placeholder="Διεύθυνση email"
-                    required
-                    autoComplete="email"
-                    aria-label="Διεύθυνση email για ενημερώσεις"
-                  />
-                  <button type="submit" className="subscribe-button">
-                    Εγγραφή
-                  </button>
-                </div>
-              )}
-            </form>
-          </div>
+    <div className={styles.group}>
+      <h3 className={styles.groupHeading}>
+        <span className={styles.desktopTitle}><T>{title}</T></span>
+        <button type="button" className={styles.groupToggle} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <T>{title}</T><ChevronDown size={18} aria-hidden="true" />
+        </button>
+      </h3>
+      <div id={id} className={styles.groupContent} data-open={open}>
+        <ul className={styles.groupList}>
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href}><T>{link.label}</T></Link>
+              {link.children && <ul className={styles.subList}>
+                {link.children.map((child) => <li key={child.href}><Link href={child.href}><T>{child.label}</T></Link></li>)}
+              </ul>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
-          <nav className="menu-grid" aria-label="Υποσέλιδο">
-            {MENUS.map((menu) => (
-              <div key={menu.title} className="menu-box">
-                <div className="title-menu">{menu.title}</div>
-                <div className="list-links">
-                  {menu.links.map((link) => (
-                    <Link key={link.href + link.label} href={link.href} className="footer-link">
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
+export function SiteFooter({ showFilm = true }: { showFilm?: boolean }) {
+  const { settings } = useCms();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer id="site-footer" className="site-footer-reveal mt-auto text-white">
+      {showFilm && <HospitalVideoFooter />}
+      <div id="footer-links" className={styles.wrapper}>
+        <div className={styles.panel}>
+          <Link href="/" className={styles.brand} aria-label={HOSPITAL.name}>
+            <Image src="/media/hospital/nnk.png" alt="" width={200} height={232} sizes="100px" />
+          </Link>
+
+          <Localized as="nav" className={styles.navigation} aria-label="Υποσέλιδο">
+            <FooterGroup title="Νοσοκομείο" links={HOSPITAL_LINKS} />
+            <FooterGroup title="Για τον ασθενή" links={PATIENT_LINKS} />
+            <ul className={styles.primaryLinks}>
+              {(settings?.footer?.length ? settings.footer : PRIMARY_LINKS).map((link) => <li key={link.href}><Link href={link.href}><T>{link.label}</T></Link></li>)}
+            </ul>
+          </Localized>
+
+          <Localized as="address" className={styles.contact} aria-label="Επικοινωνία με το νοσοκομείο">
+            <div><h3><T>{"Email"}</T></h3><CmsLink href={`mailto:${HOSPITAL.email}`}><T>{HOSPITAL.email}</T></CmsLink></div>
+            <div><h3><T>{"Ραντεβού"}</T></h3><CmsLink href={formatPhoneHref(HOSPITAL.phones.appointments[0])}><T>{HOSPITAL.phones.appointments[0]}</T></CmsLink></div>
+            <div><h3><T>{"Επείγοντα"}</T></h3><CmsLink href={formatPhoneHref(HOSPITAL.phones.emergency[0])}><T>{HOSPITAL.phones.emergency[0]}</T></CmsLink></div>
+            <p><T>{"Γραμματεία"}</T><br /><T>{HOSPITAL.secretariatHours}</T><br /><T>{HOSPITAL.addressLine}</T> · <T>{HOSPITAL.postalCode}</T></p>
+          </Localized>
+
+          <Localized as="nav" className={styles.quickLinks} aria-label="Γρήγορη επικοινωνία">
+            <Localized as="a" href={formatPhoneHref(HOSPITAL.phones.secretariat)} aria-label="Τηλέφωνο γραμματείας"><Phone size={16} aria-hidden="true" /></Localized>
+            <Localized as="a" href={`mailto:${HOSPITAL.email}`} aria-label="Email γραμματείας"><Mail size={17} aria-hidden="true" /></Localized>
+            <Link href="/access" aria-label="Πρόσβαση στο νοσοκομείο"><MapPin size={17} aria-hidden="true" /></Link>
+          </Localized>
+
+          <Localized as="nav" className={styles.secondaryLinks} aria-label="Περισσότερες υπηρεσίες">
+            <ul>{SECONDARY_LINKS.map((link) => <li key={link.href}><Link href={link.href}><T>{link.label}</T></Link></li>)}</ul>
+          </Localized>
         </div>
 
-        <div className="last-line">
-          <div className="flex-last">
-            <Link href="/" className="logo-footer" aria-label={HOSPITAL.name}>
-              <span className="logo-footer-mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" className="size-full">
-                  <rect width="40" height="40" className="fill-white" />
-                  <path
-                    d="M8 8h6v6H8zm9 0h6v6h-6zm9 0h6v6h-6zM8 17h6v6H8zm9 0h6v6h-6zm9 0h6v6h-6zM8 26h6v6H8zm9 0h6v6h-6zm9 0h6v6h-6z"
-                    className="fill-[var(--black)]"
-                    opacity="0.35"
-                  />
-                  <path
-                    d="M8 8h6v6H8zm9 9h6v6h-6zm9 9h6v6h-6z"
-                    className="fill-[var(--black)]"
-                  />
-                </svg>
-              </span>
-              <span className="logo-footer-word">{HOSPITAL.shortName}</span>
-            </Link>
-            <div className="caption-box">
-              <span className="auto-year">©{year} {HOSPITAL.shortName}</span>
-            </div>
-          </div>
-
-          <div className="pp-et">
-            <div className="last-pp">
-              {LEGAL.map((item) => (
-                <Link key={item.label} href={item.href} className="footer-last-link">
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="caption-box caption-desktop">
-              <span className="all-rights">All Rights Reserved.</span>
-              <span className="all-rights">
-                {HOSPITAL.addressLine}, {HOSPITAL.postalCode}
-              </span>
-            </div>
-          </div>
+        <div className={styles.underFooter}>
+          <p className={styles.copyright}>{year} © <T>{HOSPITAL.shortName}</T></p>
+          <Localized as="nav" className={styles.legal} aria-label="Πληροφορίες και πολιτικές ιστοτόπου">
+            <ul>
+              {LEGAL_LINKS.map((link) => <li key={link.href}><Link href={link.href}><T>{link.label}</T></Link></li>)}
+              <li><button type="button" onClick={() => window.dispatchEvent(new Event("nnk:cookie-settings"))}><T>{"Ρυθμίσεις cookies"}</T></button></li>
+            </ul>
+          </Localized>
+          <CmsLink className={styles.credit} href="https://www.display.tuc.gr/en/home" target="_blank" rel="noopener noreferrer">MADE BY DisplayLab</CmsLink>
         </div>
       </div>
     </footer>

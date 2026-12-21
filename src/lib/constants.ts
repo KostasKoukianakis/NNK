@@ -1,3 +1,8 @@
+export const PATIENT_SERVICES = {
+  home: "https://ekelynnk.opsyed.army.gr/",
+  register: "https://ekelynnk.opsyed.army.gr/register",
+} as const;
+
 export const HOSPITAL = {
   shortName: "ΝΝΚ",
   name: "Ναυτικό Νοσοκομείο Κρήτης",

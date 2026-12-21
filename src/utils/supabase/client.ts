@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/utils";
+import { getSupabasePublishableKey, getSupabaseUrl, getSupabaseSchema } from "@/lib/utils";
 
 export function createClient() {
   const url = getSupabaseUrl();
@@ -11,5 +11,5 @@ export function createClient() {
     );
   }
 
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, { db: { schema: getSupabaseSchema() } });
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { translate } from "@/lib/i18n/translate";
 
 const OX = 383;
 const OY = 524;
@@ -332,17 +334,43 @@ function buildCloud(): { particles: Particle[]; filaments: Filament[]; outerIdx:
   return { particles, filaments, outerIdx, maxR };
 }
 
-export function AnatomicalHeart({ className }: { className?: string }) {
+export type AnatomicalHeartHandle = { disassemble: () => void };
+
+export function AnatomicalHeart({ className, tone = "default", presentation = "contained", ref, onPulseFrame }: {
+  className?: string;
+  tone?: "default" | "soft" | "blueprint";
+  presentation?: "contained" | "menu-background";
+  ref?: Ref<AnatomicalHeartHandle>;
+  onPulseFrame?: (phase: number) => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const assemblyTargetRef = useRef(1);
+  const pulseFrameRef = useRef(onPulseFrame);
+  const locale = useLocale();
+  const localeRef = useRef(locale);
+
+  useEffect(() => { localeRef.current = locale; }, [locale]);
+  useEffect(() => { pulseFrameRef.current = onPulseFrame; }, [onPulseFrame]);
+  useImperativeHandle(ref, () => ({ disassemble: () => { assemblyTargetRef.current = 0; } }), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const enablePointerFx = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const soft = tone === "soft";
+    const menuBackground = presentation === "menu-background";
+    const blueprint = tone === "blueprint";
+    const transparent = soft || blueprint;
+    const ink = soft ? "100,145,204" : blueprint ? "188,212,247" : "255,255,255";
+    const enablePointerFx = !soft && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const built = buildCloud();
     const particles = built.particles;
+    const contours = blueprint ? DEFS.map(def => new Path2D(def.d)) : [];
+    const scatter = particles.map((_, index) => ({
+      x: (hash(index * 7.31 + 1) - .5) * 1.4,
+      y: (hash(index * 9.17 + 2) - .5) * 1.4,
+    }));
     const filaments = built.filaments;
     const outerIdx = built.outerIdx.length ? built.outerIdx : particles.map((_, i) => i);
 
@@ -355,8 +383,12 @@ export function AnatomicalHeart({ className }: { className?: string }) {
     let loopT = 0;
     let labels: Label[] = [];
     let batchEndAt = 0;
+    let assembly = soft && !reduceMotion ? 0 : 1;
+    let assemblyFrom = assembly;
+    let assemblyTarget = 1;
+    let assemblyStarted = performance.now();
 
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: transparent });
     if (!ctx) return;
 
     const labelFontPx = () => {
@@ -380,15 +412,31 @@ export function AnatomicalHeart({ className }: { className?: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W * 0.5;
       cy = H * 0.5;
-      sc = Math.min((H * 0.82) / 860, (W * 0.85) / 540);
+      sc = Math.min((H * (transparent ? .95 : .82)) / 860, (W * 0.85) / 540);
+      if (menuBackground) {
+        cx = W * .78;
+        cy = H * .68;
+        sc = .55 * Math.min(H * 1.12 / 860, W * (W < 600 ? 1.22 : .74) / 540);
+      }
     };
 
     const syncDots = (t: number, breathe: number) => {
-      for (const p of particles) {
+      for (const [index, p] of particles.entries()) {
         const waveX = Math.sin(t * 0.42 + p.phase) * p.drift * 1.4 * breathe;
         const waveY = Math.cos(t * 0.36 + p.phase * 1.2) * p.drift * 1.15 * breathe;
-        p.sx = cx + (p.px - OX) * sc + waveX;
-        p.sy = cy + (p.py - OY) * sc + waveY;
+        p.sx = cx + (p.px - OX) * sc + waveX + scatter[index].x * W * (1 - assembly);
+        p.sy = cy + (p.py - OY) * sc + waveY + scatter[index].y * H * (1 - assembly);
+        if (menuBackground) {
+          // Use viewport coordinates, so the pieces travel from every part of the menu.
+          const progress = Math.max(0, Math.min(1, (assembly - hash(index * 2.13) * .16) / .84));
+          const targetX = cx + (p.px - OX) * sc + waveX;
+          const targetY = cy + (p.py - OY) * sc + waveY;
+          const sourceX = (.5 + scatter[index].x / 1.4) * W;
+          const sourceY = (.5 + scatter[index].y / 1.4) * H;
+          const arc = Math.sin(progress * Math.PI) * Math.sin(p.phase);
+          p.sx = sourceX + (targetX - sourceX) * progress + arc * W * .08;
+          p.sy = sourceY + (targetY - sourceY) * progress - arc * H * .06;
+        }
       }
     };
 
@@ -501,6 +549,8 @@ export function AnatomicalHeart({ className }: { className?: string }) {
     };
 
     layout();
+    const resizeObserver = new ResizeObserver(layout);
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
     window.addEventListener("resize", layout);
     if (enablePointerFx) {
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -519,19 +569,45 @@ export function AnatomicalHeart({ className }: { className?: string }) {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
       loopT += dt;
-      const t = loopT;
+      const t = transparent && reduceMotion ? 0 : loopT;
+      if (soft && !reduceMotion) {
+        if (assemblyTarget !== assemblyTargetRef.current) {
+          assemblyFrom = assembly;
+          assemblyTarget = assemblyTargetRef.current;
+          assemblyStarted = now;
+        }
+        const duration = menuBackground ? (assemblyTarget ? 1500 : 850) : (assemblyTarget ? 1100 : 360);
+        const progress = Math.min(1, (now - assemblyStarted) / duration);
+        const eased = menuBackground || !assemblyTarget ? progress * progress * (3 - 2 * progress) : 1 - Math.pow(1 - progress, 3);
+        assembly = assemblyFrom + (assemblyTarget - assemblyFrom) * eased;
+      }
       const breathe = reduceMotion ? 0 : 1;
       // Radial pulse phase: 0 at center → 1 at edge, sweeps outward.
       const flowPhase = ((t % CFG.flowPeriod) / CFG.flowPeriod);
+      pulseFrameRef.current?.(flowPhase);
 
       syncDots(t, breathe);
 
-      ctx.fillStyle = BG;
-      ctx.fillRect(0, 0, W, H);
+      if (transparent) {
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+      }
 
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.lineWidth = 1;
+
+      if (blueprint && sc > 0) {
+        ctx.save();
+        ctx.translate(cx - OX * sc, cy - OY * sc);
+        ctx.scale(sc, sc);
+        ctx.lineWidth = .7 / sc;
+        ctx.strokeStyle = `rgba(${ink},.22)`;
+        for (const contour of contours) ctx.stroke(contour);
+        ctx.restore();
+      }
 
       for (const f of filaments) {
         const a = particles[f.i];
@@ -583,7 +659,7 @@ export function AnatomicalHeart({ className }: { className?: string }) {
           CFG.flowPeakAlpha,
         );
 
-        ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(4)})`;
+        ctx.strokeStyle = `rgba(${ink},${(alpha * Math.pow(assembly, menuBackground ? 4 : 2)).toFixed(4)})`;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.quadraticCurveTo(cpx, cpy, x2, y2);
@@ -591,16 +667,16 @@ export function AnatomicalHeart({ className }: { className?: string }) {
       }
 
       // Steady dots — no per-dot blink.
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgb(${ink})`;
+      ctx.globalAlpha = Math.min(1, assembly * (menuBackground ? 4 : 2));
       for (const p of particles) {
-        const r = p.outer ? 2.2 : 1.65;
+        const r = blueprint ? (p.outer ? 1.5 : 1) : (p.outer ? 2.2 : 1.65);
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (!labels.length || t >= batchEndAt) buildLabelBatch(t);
+      if (!transparent && (!labels.length || t >= batchEndAt)) buildLabelBatch(t);
 
       const fh = labelFontPx();
       const sansFamily =
@@ -627,7 +703,7 @@ export function AnatomicalHeart({ className }: { className?: string }) {
         y = Math.max(CFG.labelClamp, Math.min(H - CFG.labelClamp, y));
         ctx.textAlign = lb.side >= 0 ? "left" : "right";
         ctx.globalAlpha = a * 0.95;
-        ctx.fillText(lb.text, x, y);
+        ctx.fillText(translate(lb.text, localeRef.current), x, y);
       }
       ctx.globalAlpha = 1;
 
@@ -656,16 +732,17 @@ export function AnatomicalHeart({ className }: { className?: string }) {
     raf = requestAnimationFrame(tick);
 
     return () => {
+      resizeObserver.disconnect();
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", layout);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("blur", onLeave);
     };
-  }, []);
+  }, [tone, presentation]);
 
   return (
-    <div className={className} style={{ background: BG, touchAction: "none" }} aria-hidden="true">
+    <div className={className} style={{ background: tone === "default" ? BG : "transparent", touchAction: "none" }} aria-hidden="true">
       <canvas ref={canvasRef} className="block size-full" />
     </div>
   );

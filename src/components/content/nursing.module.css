@@ -1,0 +1,72 @@
+.page {
+  --nursing-line: #044ab329;
+  --nursing-muted: #526b85;
+  --nursing-ease: cubic-bezier(.22, 1, .36, 1);
+}
+.page a:has(> span) { max-width: 100%; }
+.page a > span:first-child { min-width: 0; white-space: normal; }
+
+.heroVisual { position: absolute; top: 6%; left: 50%; width: 100vw; height: 45%; transform: translateX(-50%); }
+.heroVisual::before { content: ""; position: absolute; inset: -12% 8%; background: radial-gradient(ellipse at 50% 48%, #b8d1ee44, transparent 68%); animation: lightEnter 1600ms var(--nursing-ease) both; }
+.heroVisual::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#044ab314 1px, transparent 1px), linear-gradient(90deg, #044ab314 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse 58% 60% at 50% 52%, #0004, transparent 95%); }
+.careScene { position: absolute; inset: 0; z-index: 1; mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.careScene canvas, .careScene > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.careScene > img { object-fit: cover; }
+.careScene[data-ready="true"] > img { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion="enabled"]) .careScene:not([data-motion="fallback"]) > img { opacity: 0; }
+}
+
+.sectors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: clamp(50px, 7vw, 100px); list-style: none; padding: 0; }
+.sectors > li { padding-top: 30px; border-top: 1px solid #eef4fa55; }
+.sectors svg { display: block; width: 100%; height: 164px; margin-bottom: 30px; }
+.sectorArt { color: #eef4fa; }
+.sectorArt > * { stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.sectorArt > .artAccent { stroke: #eead9d; stroke-width: 1.8; }
+.sectors > li[data-visible="true"] .sectorArt > * { animation: threadEnter 1400ms var(--nursing-ease) both; }
+.sectors > li:nth-child(2) .sectorArt > * { animation-delay: 100ms; }
+.sectors > li:nth-child(3) .sectorArt > * { animation-delay: 200ms; }
+.sectors p { max-width: 19ch; font-size: clamp(26px, 3vw, 42px); line-height: 1.2; letter-spacing: -.025em; }
+
+.director { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
+.portrait { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 580px; overflow: hidden; border-radius: 4px; background: #dfeaf5; }
+.portrait img { object-fit: cover; object-position: 50% 45%; }
+.directorCopy h2 { max-width: 15ch; margin-bottom: 28px; overflow-wrap: anywhere; }
+.prose { font-size: clamp(18px, 1.6vw, 23px); line-height: 1.6; }
+.directorCopy > .prose { max-width: 42ch; margin-bottom: 30px; }
+.explore { padding-block: 56px 95px; border-top: 1px solid var(--nursing-line); }
+.exploreLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 5vw, 70px); margin-top: 48px; }
+.exploreLinks article { display: flex; flex-direction: column; align-items: start; gap: 28px; padding-top: 28px; border-top: 1px solid var(--nursing-line); }
+.exploreLinks p { max-width: 36ch; color: var(--nursing-muted); font-size: 21px; line-height: 1.5; }
+.exploreLinks a { margin-top: auto; }
+.contact { display: grid; grid-template-columns: 1.1fr .9fr; align-items: start; border-top: 1px solid var(--nursing-line); }
+.contactDetails > .prose { max-width: 50ch; color: var(--nursing-muted); }
+.phoneRows { display: grid; gap: 24px; margin-block: 28px 32px; }
+.phoneRows > div { padding-top: 20px; border-top: 1px solid var(--nursing-line); }
+.phoneRows dt { margin-bottom: 4px; color: var(--nursing-muted); font-size: 16px; line-height: 1.4; }
+.phoneRows a { display: inline-flex; align-items: center; min-height: 48px; color: var(--blue); font-size: clamp(31px, 3vw, 40px); letter-spacing: -.025em; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.phoneRows a:hover { text-decoration: underline; }
+@keyframes lightEnter { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+@keyframes threadEnter { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-height: 760px) and (min-width: 1024px) {
+  .heroVisual { height: 36%; }
+}
+@media (max-width: 767px) {
+  .heroVisual { top: 8%; height: 30%; }
+  .director, .exploreLinks, .contact { grid-template-columns: minmax(0, 1fr); }
+  .sectors { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sectors > li { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 20px; }
+  .sectors svg { height: 100px; margin: 0; }
+  .sectors p { font-size: 27px; }
+  .portrait { max-height: 480px; }
+  .directorCopy h2 { margin-bottom: 22px; }
+  .directorCopy > .prose { margin-bottom: 24px; }
+  .explore { padding-block: 36px 60px; }
+  .exploreLinks { margin-top: 30px; }
+  .exploreLinks article { gap: 22px; }
+  .contact { gap: 28px; }
+  .phoneRows { margin-block: 24px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroVisual::before, .sectors > li[data-visible="true"] .sectorArt > * { animation: none; }
+}

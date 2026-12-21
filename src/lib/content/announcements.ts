@@ -21,6 +21,8 @@ export type AnnouncementBlock =
   | { type: "spacer" };
 
 export type AnnouncementArticle = {
+  markdown?: string;
+  english?: { title?: string; content?: string; markdown?: string };
   id: string;
   title: string;
   content: string;
@@ -388,10 +390,9 @@ export const ANNOUNCEMENT_SEED: AnnouncementArticle[] = [
 export function formatAnnouncementDate(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const m = d.getMonth() + 1;
-  const day = d.getDate();
-  const y = String(d.getFullYear()).slice(-2);
-  return `${m}.${day}.${y}`;
+  return new Intl.DateTimeFormat("el-GR", {
+    day: "numeric", month: "numeric", year: "2-digit", timeZone: "Europe/Athens",
+  }).format(d).replaceAll("/", ".");
 }
 
 export function getAnnouncementById(id: string, articles: AnnouncementArticle[]) {

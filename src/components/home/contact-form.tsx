@@ -1,6 +1,9 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
 
-import Link from "next/link";
+
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -41,9 +44,7 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
           className,
         )}
         role="status"
-      >
-        Ευχαριστούμε. Θα επικοινωνήσουμε για γενικές πληροφορίες — όχι για δεδομένα υγείας.
-      </p>
+      ><T>{"Ευχαριστούμε. Θα επικοινωνήσουμε για γενικές πληροφορίες — όχι για δεδομένα υγείας."}</T></p>
     );
   }
 
@@ -57,10 +58,8 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <label className={labelClass} htmlFor={id("firstName")}>
-            Όνομα
-          </label>
-          <input
+          <label className={labelClass} htmlFor={id("firstName")}><T>{"Όνομα"}</T></label>
+          <Localized as="input"
             id={id("firstName")}
             name="firstName"
             type="text"
@@ -71,10 +70,8 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
           />
         </div>
         <div className="grid gap-1.5">
-          <label className={labelClass} htmlFor={id("lastName")}>
-            Επίθετο
-          </label>
-          <input
+          <label className={labelClass} htmlFor={id("lastName")}><T>{"Επίθετο"}</T></label>
+          <Localized as="input"
             id={id("lastName")}
             name="lastName"
             type="text"
@@ -90,7 +87,7 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
         <label className={labelClass} htmlFor={id("email")}>
           Email
         </label>
-        <input
+        <Localized as="input"
           id={id("email")}
           name="email"
           type="email"
@@ -102,23 +99,19 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
       </div>
 
       <div className="grid gap-1.5">
-        <label className={labelClass} htmlFor={id("subject")}>
-          Επιλέξτε το θέμα του μηνύματός σας
-        </label>
+        <label className={labelClass} htmlFor={id("subject")}><T>{"Επιλέξτε το θέμα του μηνύματός σας"}</T></label>
         <select id={id("subject")} name="subject" required defaultValue="" className={fieldClass}>
           {SUBJECTS.map((s) => (
             <option key={s.value || "empty"} value={s.value} disabled={s.value === ""}>
-              {s.label}
+              <T>{s.label}</T>
             </option>
           ))}
         </select>
       </div>
 
       <div className="grid gap-1.5">
-        <label className={labelClass} htmlFor={id("message")}>
-          Το μήνυμά σας
-        </label>
-        <textarea
+        <label className={labelClass} htmlFor={id("message")}><T>{"Το μήνυμά σας"}</T></label>
+        <Localized as="textarea"
           id={id("message")}
           name="message"
           required
@@ -135,23 +128,15 @@ export function ContactForm({ className, idPrefix = "cta" }: ContactFormProps) {
           required
           className="mt-0.5 size-4 shrink-0 accent-[var(--blue)]"
         />
-        <span>
-          Έχω διαβάσει και συμφωνώ με την{" "}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--blue)]">
-            Πολιτική Απορρήτου
-          </Link>{" "}
-          και τα{" "}
-          <Link href="/rights" className="underline underline-offset-2 hover:text-[var(--blue)]">
-            Δικαιώματα ασθενών
-          </Link>
+        <span><T>{"Έχω διαβάσει και συμφωνώ με την"}</T><T>{" "}</T>
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--blue)]"><T>{"Πολιτική Απορρήτου"}</T></Link><T>{" "}</T><T>{"και τα"}</T><T>{" "}</T>
+          <Link href="/rights" className="underline underline-offset-2 hover:text-[var(--blue)]"><T>{"Δικαιώματα ασθενών"}</T></Link>
           .
         </span>
       </label>
 
       <div className="pt-1">
-        <Button type="submit" variant="default" arrow className="cta-btn-blue">
-          Αποστολή
-        </Button>
+        <Button type="submit" variant="default" arrow className="cta-btn-blue"><T>{"Αποστολή"}</T></Button>
       </div>
     </form>
   );

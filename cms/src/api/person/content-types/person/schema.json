@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_people",
+  "info": {
+    "singularName": "person",
+    "pluralName": "people",
+    "displayName": "People"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "legacyId": {
+      "type": "string",
+      "unique": true
+    },
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "rankTitle": {
+      "type": "string"
+    },
+    "specialty": {
+      "type": "string"
+    },
+    "bio": {
+      "type": "text"
+    },
+    "department": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::department.department"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    }
+  }
+}

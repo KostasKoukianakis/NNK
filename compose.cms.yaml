@@ -1,0 +1,36 @@
+name: nnk-cms
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nnk_cms
+      POSTGRES_USER: nnk
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in cms/.env}
+    ports:
+      - "127.0.0.1:55431:5432"
+    volumes:
+      - cms_database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nnk -d nnk_cms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  cms:
+    build: ./cms
+    restart: unless-stopped
+    env_file: ./cms/.env
+    environment:
+      NODE_ENV: production
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+    ports:
+      - "127.0.0.1:1338:1338"
+    volumes:
+      - cms_uploads:/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  cms_database:
+  cms_uploads:

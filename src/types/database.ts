@@ -32,6 +32,7 @@ export interface Profile {
 }
 
 export interface Department {
+  originalDescription?: string;
   id: string;
   name: string;
   description: string;
@@ -86,6 +87,8 @@ export interface Announcement {
   published_at: string | null;
   author_id: string | null;
   created_at: string;
+  category: string;
+  image_path: string;
 }
 
 export interface Guideline {

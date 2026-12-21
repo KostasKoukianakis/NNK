@@ -5,7 +5,7 @@ export const bookingSchema = z.object({
   doctorId: z.string().uuid("Επιλέξτε ιατρό."),
   appointmentDate: z
     .string()
-    .min(1, "Επιλέξτε διαθέσιμη ώρα."),
+    .datetime({ offset: true, message: "Επιλέξτε διαθέσιμη ώρα." }),
   notes: z
     .string()
     .max(500, "Το σημείωμα δεν μπορεί να ξεπερνά τους 500 χαρακτήρες.")

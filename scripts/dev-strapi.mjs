@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+process.loadEnvFile('.env.local');
+const env = Object.fromEntries(readFileSync('cms/.env','utf8').split('\n').filter(l => /^[A-Z_]+=/.test(l)).map(line => { const i=line.indexOf('='); return [line.slice(0,i),line.slice(i+1)]; }));
+const command = process.argv[2] || 'dev';
+if (!['dev','build','start'].includes(command)) throw new Error('Expected dev, build or start');
+const args = command === 'build' ? ['build','--webpack'] : [command,...(command === 'dev' ? ['--webpack'] : []),'-p',process.env.PORT || '3122'];
+const child = spawn(process.execPath, ['node_modules/next/dist/bin/next',...args], { stdio: 'inherit', env: { ...process.env, NNK_BACKEND: 'strapi', STRAPI_URL: 'http://127.0.0.1:1338', STRAPI_ADMIN_URL: 'http://localhost:1338/admin', NNK_STRAPI_INTEGRATION_SECRET: env.NNK_INTEGRATION_SECRET } });
+for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>child.kill(signal));
+child.on('exit',code=>process.exit(code || 0));

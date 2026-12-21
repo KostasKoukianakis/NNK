@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const PAGE_WIDTH = "mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-12 xl:px-16";
@@ -9,7 +9,7 @@ export const FULL_BLEED = "w-full px-7 sm:px-7 lg:px-7";
 interface PanelProps {
   children: ReactNode;
   className?: string;
-  as?: ElementType;
+  as?: "div" | "section" | "article" | "aside";
 }
 
 /** @deprecated Prefer SurfacePanel — kept for existing imports */

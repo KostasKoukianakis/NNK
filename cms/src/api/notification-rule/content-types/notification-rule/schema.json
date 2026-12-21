@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_notification_rules",
+  "info": {
+    "singularName": "notification-rule",
+    "pluralName": "notification-rules",
+    "displayName": "Email rules by form"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "formId": {
+      "type": "enumeration",
+      "required": true,
+      "unique": true,
+      "enum": [
+        "contact",
+        "complaints-letter",
+        "thanks-letter",
+        "questionnaire-internal",
+        "questionnaire-external",
+        "questionnaire-blood"
+      ]
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "recipients": {
+      "type": "text"
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "message": {
+      "type": "text",
+      "maxLength": 4000
+    },
+    "replyTo": {
+      "type": "email"
+    }
+  }
+}

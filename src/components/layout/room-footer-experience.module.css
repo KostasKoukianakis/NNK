@@ -1,0 +1,52 @@
+.experience { --room-header-height: 96px; position: relative; flex: 1; color: #e2f3ff; background: var(--blue); }
+.stage, .view, .world, .front { position: relative; }
+.main { display: flex; flex-direction: column; padding-top: var(--room-header-height); }
+.rightWall { position: relative; min-height: 640px; padding: clamp(28px, 4vw, 64px); background: linear-gradient(120deg, #124da1, #06439d 65%, #0d489f); }
+.wallLines { position: absolute; inset: 0; pointer-events: none; border-block: 1px solid #b4edff45; background: linear-gradient(90deg, transparent 49.95%, #b4edff17 50%, transparent 50.05%); }
+.wallLines::before { content: ""; position: absolute; inset: 20px 0; border-block: 1px solid #b4edff20; }
+.windowFrame { position: relative; height: max(560px, 78svh); border: 2px solid #b4edff99; box-shadow: 0 0 0 8px #074396, 0 0 0 9px #b4edff45, inset 0 0 0 8px #b4edff12; background: #04377a; }
+.windowFrame::before { content: ""; position: absolute; z-index: 2; inset: 10px; border: 1px solid #d8f4ff38; pointer-events: none; }
+.windowFrame :global(.hospital-video-footer) { position: absolute; inset: 0; height: 100%; min-height: 0; }
+.glassReflection { position: absolute; z-index: 1; inset: 0; background: linear-gradient(115deg, #d8f4ff0c, transparent 28%, transparent 55%, #d8f4ff12 55.2%, transparent 55.8%, transparent 70%, #d8f4ff06); pointer-events: none; }
+.scrollCue { display: none; }
+.runway { display: none; }
+.surround { display: none; }
+.footerLift { position: relative; z-index: 2; }
+.footerLift :global(.site-footer-reveal) { background: transparent; }
+.footerLift :global(#footer-links) { padding-top: 24px; }
+
+.experience[data-enhanced="true"] .stage { position: sticky; top: 0; z-index: 1; height: 100svh; overflow: clip; }
+.experience[data-enhanced="true"] :is(.view, .world, .front, .rightWall) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.experience[data-enhanced="true"] .main { height: 100%; min-height: 0; }
+.experience[data-enhanced="true"] .main > [data-contact-room] { flex: 1; height: 100%; }
+.experience[data-enhanced="true"] .main > [data-contact-room] > section { height: 100%; min-height: 0; }
+.experience[data-enhanced="true"] .rightWall { min-height: 0; padding: 9svh 5vw 7svh; visibility: hidden; }
+.experience[data-enhanced="true"] .windowFrame { height: 100%; }
+.experience[data-enhanced="true"] .runway { display: block; height: 180svh; pointer-events: none; }
+.experience[data-enhanced="true"] .scrollCue { position: absolute; z-index: 10; left: 50%; bottom: 22px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px; border: 1px solid #b4edff40; border-radius: 30px; color: #d8efff; background: #06439cc4; backdrop-filter: blur(12px); font-size: 14px; line-height: 1.3; transform: translateX(-50%); }
+.scrollCue > span { width: 6px; height: 14px; border: 1px solid #b4edffb3; border-radius: 4px; }
+.scrollCue:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+.experience[data-enhanced="true"] .footerLift { padding-top: 20px; }
+
+/* These containing blocks exist only during the turn, so room dialogs keep viewport coordinates at rest. */
+.experience[data-camera-active="true"] .stage { background: #0746a3; }
+.experience[data-camera-active="true"] .main > [data-contact-room] { background: transparent; }
+.experience[data-camera-active="true"] .view { perspective: var(--room-eye-distance); perspective-origin: 50% var(--room-horizon); }
+.experience[data-camera-active="true"] :is(.world, .surround) { transform-style: preserve-3d; transform-origin: 50% var(--room-horizon); transform: translateZ(var(--room-eye-distance)) rotateY(var(--room-yaw)) translateZ(calc(-1 * var(--room-eye-distance))); }
+.experience[data-camera-active="true"] .surround { display: block; position: absolute; inset: 0; pointer-events: none; }
+.experience[data-camera-active="true"] :is(.floor, .ceiling) { position: absolute; left: var(--room-floor-left); width: var(--room-floor-width); height: calc(var(--room-eye-distance) * 2); transform-origin: 0 0; transform: rotateX(90deg); background-color: #0746a3; }
+.experience[data-camera-active="true"] .floor { top: var(--room-floor-y); background-image: linear-gradient(#b4edff18 1px, transparent 1px), linear-gradient(90deg, #b4edff18 1px, transparent 1px); background-size: 90px 90px; }
+.experience[data-camera-active="true"] .ceiling { top: var(--room-wall-top); }
+.experience[data-camera-active="true"] .front { transform: translateZ(0); backface-visibility: hidden; }
+.experience[data-camera-active="true"] .rightWall { inset: auto; left: var(--room-wall-x); top: var(--room-wall-top); width: var(--room-wall-width); height: var(--room-wall-height); padding: 0; visibility: visible; background: #0746a3; transform-origin: 0 0; transform: translateZ(var(--room-wall-start)) rotateY(-90deg); backface-visibility: hidden; }
+.experience[data-camera-active="true"] .windowFrame { position: absolute; left: 50%; top: var(--room-window-center); width: var(--room-window-width); height: var(--room-window-height); transform: translate(-50%, -50%); }
+.experience[data-camera-active="true"] .windowFrame :global(.hospital-video-footer) { width: calc(100% / var(--room-wall-scale)); height: calc(100% / var(--room-wall-scale)); transform-origin: 0 0; transform: scale(var(--room-wall-scale)); }
+.experience[data-modal-active="true"] .stage { z-index: 60; overflow: visible; }
+
+@media (max-width: 800px), (max-height: 599px), (prefers-reduced-motion: reduce) {
+  .rightWall { min-height: 0; padding: 24px 20px 0; }
+  .windowFrame { height: max(560px, 80svh); }
+  .footerLift { margin-top: -48px; }
+  .footerLift :global(#footer-links) { padding-top: 0; }
+  .windowFrame :global(.hospital-video-message) { padding-inline: 20px; }
+}

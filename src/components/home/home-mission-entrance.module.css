@@ -1,0 +1,105 @@
+.narrative { position: relative; overflow-x: clip; color: white; }
+
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 7rem 1.5rem;
+  text-align: center;
+  opacity: 0;
+  transform: scale(var(--intro-scale, 1));
+  pointer-events: none;
+}
+.narrative[data-mission-ready="true"] .intro { opacity: var(--intro-opacity, 1); }
+.intro .kicker { opacity: var(--entry-kicker, 0); transform: translateY(calc((1 - var(--entry-kicker, 0)) * 12px)); }
+.intro h2 { opacity: var(--entry-title, 0); transform: translateY(calc((1 - var(--entry-title, 0)) * 22px)); }
+.intro .lead { opacity: var(--entry-lead, 0); transform: translateY(calc((1 - var(--entry-lead, 0)) * 16px)); }
+.narrative .intro :is(p, h2) { pointer-events: none; }
+.intro h2 { font-size: clamp(4.5rem, 11vw, 11rem); font-weight: 400; line-height: .95; letter-spacing: -.035em; margin: 0; }
+.kicker { display: inline-flex; align-items: center; gap: .8rem; font-family: var(--font-mono), monospace; font-size: clamp(.65rem, .85vw, .85rem); text-transform: uppercase; letter-spacing: -.02em; }
+.kicker span { width: .375rem; height: .375rem; background: currentColor; flex-shrink: 0; }
+.lead { max-width: 32ch; margin: .5rem 0 0; font-size: clamp(1.25rem, 2vw, 2rem); line-height: 1.3; }
+.track { position: relative; height: 1100svh; }
+.wallAnchor { position: absolute; top: 690svh; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.viewport { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
+.space { position: absolute; inset: 0; }
+.corridor { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.branchDetails { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none; }
+.branchNurse, .branchSign { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.branchNurse { opacity: .4; }
+.branchSign { color: #b4edffb3; border-block: 1px solid #b4edff4d; font-size: calc(var(--branch-unit) * .075); }
+.branchSign > span { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; gap: calc(var(--branch-unit) * .04); }
+.branchSign svg { width: calc(var(--branch-unit) * .13); stroke: currentColor; stroke-width: 1.3; }
+.window { position: absolute; top: 0; left: 0; z-index: 2; visibility: hidden; margin: 0; padding: 8px; border: 1px solid #b4edff80; background: var(--blue); transform-origin: 0 0; cursor: pointer; }
+.windowGlass { position: relative; width: 100%; height: 100%; overflow: hidden; border: 1px solid #b4edff66; }
+.window:is(:focus-visible, [aria-pressed="true"]) :global(.hospital-photo-original) { opacity: 1; }
+.window:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.atmosphere { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 16% 20% at 50% 46%, var(--blue), transparent 100%); }
+.scenes { position: absolute; inset: 0; z-index: 2; }
+.scenes, .scene, .space, .world { pointer-events: none; }
+.copy a { pointer-events: auto; }
+.scene { position: absolute; inset: 0; }
+.world { position: absolute; inset: 0; }
+.layer { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; }
+.image { object-fit: contain; }
+.assetBody, .hologramBody, .hologramScan { position: absolute; inset: 0; }
+.hologramBody { clip-path: inset(var(--hologram-top, 100%) 0 0); }
+.hologramScan {
+  clip-path: inset(max(0%, calc(var(--hologram-top, 100%) - 1%)) 0 max(0%, calc(99% - var(--hologram-top, 100%))) 0);
+  filter: brightness(2) drop-shadow(0 0 3px #b4edff);
+}
+.copy {
+  position: absolute;
+  top: var(--copy-y, 46%);
+  left: var(--copy-x, 50%);
+  transform: translate(-50%, -50%) scale(var(--copy-scale, 1));
+  z-index: 20;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(54%, 50rem);
+  padding: 1rem 0;
+  text-align: center;
+}
+.copy h3 { max-width: 20ch; margin: 0; font-size: clamp(2.4rem, 4.8vw, 5.2rem); font-weight: 400; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+.copy p { max-width: 40ch; margin: 0; font-size: clamp(1.25rem, 1.7vw, 1.65rem); line-height: 1.4; letter-spacing: -.01em; text-wrap: pretty; }
+.scene:last-child .copy p { font-size: clamp(1.05rem, 1.35vw, 1.4rem); }
+.cta { margin-top: .5rem; min-height: 3.25rem; font-size: 1.125rem; }
+
+@media (max-width: 767px) {
+  .intro { gap: 1.25rem; padding-inline: 1.25rem; }
+  .intro h2 { font-size: clamp(3.5rem, 16vw, 7rem); }
+  .kicker { max-width: 32ch; font-size: .65rem; }
+  .lead { font-size: 1.25rem; max-width: 25ch; }
+  .track { height: 1200svh; }
+  .copy {
+    gap: 1rem;
+    width: 100%;
+    padding: 0 24px;
+  }
+  .copy h3 { max-width: 20ch; font-size: clamp(1.8rem, 8vw, 2.8rem); }
+  .copy p { max-width: 34ch; font-size: clamp(1.05rem, 4.3vw, 1.25rem); line-height: 1.4; }
+  .scene:last-child .copy p { font-size: clamp(1rem, 4.1vw, 1.2rem); }
+  .cta { margin-top: .25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { position: relative; opacity: 1 !important; transition: none; transform: none; }
+  .intro :is(.kicker, h2, .lead) { opacity: 1; transform: none; }
+  .track { height: auto; }
+  .viewport { position: relative; height: auto; overflow: visible; }
+  .corridor, .atmosphere, .branchDetails { display: none; }
+  .window { position: relative; width: calc(100% - 3rem); height: auto; aspect-ratio: 16 / 9; margin: 0 1.5rem 3rem; }
+  .scenes { position: relative; }
+  .scene { position: relative; height: 100svh; opacity: 1; }
+  .scene, .world { will-change: auto; }
+}

@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { requireAccount } from "@/lib/auth/session";
+import { dashboardAppointments } from "@/lib/queries/dashboard";
+import { DashboardHeading } from "@/components/dashboard/shell";
+import { AppointmentList } from "@/components/dashboard/appointment-list";
 
-export const metadata: Metadata = {
-  title: "Ιστορικό επισκέψεων",
-};
-
-export default function HistoryPage() {
-  return (
-    <div className="glass rounded-[1.75rem] p-8">
-      <h1 className="text-4xl">Ιστορικό επισκέψεων</h1>
-      <p className="mt-3 max-w-prose text-[var(--muted)]">
-        Οι επισκέψεις με κατάσταση «ολοκληρωμένο» αποτελούν το ιστορικό σας. Δεν εμφανίζονται ακυρωμένα ραντεβού.
-      </p>
-    </div>
-  );
+export default async function HistoryPage() {
+  await requireAccount(["patient"]);
+  const rows = await dashboardAppointments();
+  return <><DashboardHeading label="Οι επισκέψεις σας" title="Ιστορικό επισκέψεων">Οι επισκέψεις που έχουν ολοκληρωθεί από το αρμόδιο προσωπικό.</DashboardHeading><AppointmentList appointments={rows.filter(a=>a.status==="completed").reverse()} /></>;
 }

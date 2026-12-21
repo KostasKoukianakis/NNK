@@ -1,0 +1,1 @@
+module.exports = ['strapi::logger', 'strapi::errors', 'strapi::security', { name: 'strapi::cors', config: { origin: [], credentials: false } }, 'strapi::query', { name: 'strapi::body', config: { jsonLimit: '1mb', formLimit: '1mb', formidable: { maxFileSize: 250 * 1024 * 1024 } } }, 'strapi::session', 'strapi::favicon', 'strapi::public'];

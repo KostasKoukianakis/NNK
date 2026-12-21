@@ -1,0 +1,61 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "News and publications"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "legacyId": {
+      "type": "string",
+      "unique": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "titleEn": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "text"
+    },
+    "summaryEn": {
+      "type": "text"
+    },
+    "body": {
+      "type": "richtext"
+    },
+    "bodyEn": {
+      "type": "richtext"
+    },
+    "category": {
+      "type": "string"
+    },
+    "date": {
+      "type": "datetime",
+      "required": true
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "coverAlt": {
+      "type": "string"
+    },
+    "originalImage": {
+      "type": "string"
+    }
+  }
+}

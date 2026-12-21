@@ -1,4 +1,7 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
+
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -50,15 +53,16 @@ export function FormStepper({
   const prefersReducedMotion = useReducedMotion();
   const last = Math.max(steps.length - 1, 1);
   const progress = activeStep / last;
+  const endpoint = 50 / steps.length;
 
   if (steps.length <= 1) return null;
 
   return (
-    <div className="relative px-1 pt-1">
-      <div className="absolute top-5 h-0.5 bg-[var(--blue)]/12" style={{ left: "12.5%", right: "12.5%" }} />
+    <div className="ff-stepper relative px-1 pt-1">
+      <div className="absolute top-5 h-0.5 bg-[var(--blue)]/12" style={{ left: `${endpoint}%`, right: `${endpoint}%` }} />
       <motion.div
         className="absolute top-5 h-0.5 origin-left bg-[var(--blue)]"
-        style={{ left: "12.5%", right: "12.5%" }}
+        style={{ left: `${endpoint}%`, right: `${endpoint}%` }}
         initial={false}
         animate={{ scaleX: progress }}
         transition={
@@ -72,7 +76,7 @@ export function FormStepper({
           className="absolute size-2 rounded-full bg-[var(--blue)]"
           style={{ top: 21, x: "-50%", y: "-50%" }}
           initial={false}
-          animate={{ left: `${12.5 + progress * 75}%` }}
+          animate={{ left: `${endpoint + progress * (100 - 2 * endpoint)}%` }}
           transition={{ type: "spring", stiffness: 160, damping: 24 }}
         />
       ) : null}
@@ -86,7 +90,7 @@ export function FormStepper({
 
           return (
             <div key={`${step.title}-${index}`} className="flex flex-1 flex-col items-center gap-2">
-              <button
+              <Localized as="button"
                 type="button"
                 disabled={!canSelect}
                 onClick={() => {
@@ -162,14 +166,14 @@ export function FormStepper({
                     )}
                   </AnimatePresence>
                 </motion.div>
-              </button>
+              </Localized>
               <span
                 className={cn(
-                  "max-w-[5.75rem] text-center text-[0.65rem] font-medium leading-snug transition-colors duration-300 sm:max-w-[6.5rem] sm:text-xs",
+                  "ff-stepper-label max-w-[5.75rem] text-center text-[0.65rem] font-medium leading-snug transition-colors duration-300 sm:max-w-[6.5rem] sm:text-xs",
                   isActive || isCompleted ? "text-[var(--blue)]" : "text-[var(--blue)]/40",
                 )}
               >
-                {step.title}
+                <T>{step.title}</T>
               </span>
             </div>
           );

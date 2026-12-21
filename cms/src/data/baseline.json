@@ -1,0 +1,401 @@
+{
+  "site": {
+    "name": "Ναυτικό Νοσοκομείο Κρήτης",
+    "email": "nnkygch1@gmail.com",
+    "phone": "28210 82543",
+    "address": "Σούδα, Χανιά",
+    "bookingUrl": "https://ekelynnk.opsyed.army.gr/",
+    "registrationUrl": "https://ekelynnk.opsyed.army.gr/register",
+    "appointmentsPhone": "28210 82628",
+    "emergencyPhone": "28210 82538",
+    "secretariatHours": "Δευτέρα–Παρασκευή, 08:00–14:00",
+    "postalCode": "73200",
+    "navigation": [],
+    "footer": []
+  },
+  "departments": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Ιατρείο Επειγόντων Περιστατικών",
+      "slug": "epeigonta",
+      "sector": "emergency",
+      "location_floor": "Ισόγειο",
+      "phone": "28210 82538",
+      "is_bookable": false,
+      "sort_order": 1,
+      "description": "24ωρη υποδοχή επειγόντων. Καλέστε πριν την άφιξη όταν είναι ασφαλές. Δεύτερο τηλέφωνο: 28210 82414.",
+      "visiting_notes": "Δεν απαιτείται ραντεβού.",
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Τμήμα Καταδυτικής και Υπερβαρικής Ιατρικής",
+      "slug": "ypervariki",
+      "sector": "pathology",
+      "location_floor": "Ισόγειο",
+      "phone": "28210 82759",
+      "is_bookable": true,
+      "sort_order": 2,
+      "description": "Κάλυψη καταδυτικών ατυχημάτων στον νότιο ελλαδικό χώρο σε 24ωρη βάση. Δέχεται παραπομπές από πανεπιστημιακά και κρατικά νοσοκομεία κατόπιν έγκρισης ΓΕΝ.",
+      "visiting_notes": "Επείγοντα καταδυτικά περιστατικά μέσω ΤΕΠ.",
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Κλινική Γενικής Χειρουργικής",
+      "slug": "cheirourgiki",
+      "sector": "surgical",
+      "location_floor": "2ος όροφος",
+      "phone": "28210 82540",
+      "is_bookable": true,
+      "sort_order": 3,
+      "description": "Η Χειρουργική Κλινική του Ναυτικού Νοσοκομείου Κρήτης αποτελεί βασική οργανική μονάδα του Νοσοκομείου, με κύρια αποστολή την παροχή υψηλού επιπέδου ιατρικών υπηρεσιών,  τόσο σε τακτική, όσο και σε επείγουσα βάση. Η εξειδικευμένη και πολυετής εμπειρία του Ιατρικού και Νοσηλευτικού προσωπικού, αποτελούν το εχέγγυο για την ασφαλή περιεγχειρητική φροντίδα των ασθενών. Η Κλινική αντιμετωπίζει μεγάλο φάσμα των περιστατικών της Γενικής Χειρουργικής, με την βοήθεια σύγχρονου ιατροτεχνολογικού εξοπλισμού και  με έμφαση στις ελάχιστα επεμβατικές τεχνικές, με βάση τα διεθνή πρωτόκολλα και τις κατευθυντήριες οδηγίες.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Ορθοπεδική Κλινική",
+      "slug": "orthopediki",
+      "sector": "surgical",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82760",
+      "is_bookable": true,
+      "sort_order": 4,
+      "description": "Η Ορθοπαιδική Κλινική του ΝΝΚ παρέχει διακλαδική υγειονομική κάλυψη στα στελέχη των Ενόπλων Δυνάμεων και των Σωμάτων Ασφαλείας, καθώς και στα μέλη των οικογενειών τους, στη νήσο Κρήτη.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "ΩΡΛ Κλινική",
+      "slug": "orl",
+      "sector": "surgical",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82780",
+      "is_bookable": true,
+      "sort_order": 5,
+      "description": "Η ΩΡΛ Κλινική του ΝΝΚ παρέχει εξειδικευμένες υπηρεσίες πρόληψης, διάγνωσης, θεραπείας και χειρουργικής αντιμετώπισης παθήσεων της κεφαλής και του τραχήλου.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Οφθαλμολογική Κλινική",
+      "slug": "ofthalmologiki",
+      "sector": "surgical",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82752",
+      "is_bookable": true,
+      "sort_order": 6,
+      "description": "Η Οφθαλμολογική Κλινική του Ναυτικού Νοσοκομείου Κρήτης παρέχει ολοκληρωμένες υπηρεσίες διάγνωσης, παρακολούθησης και θεραπείας των παθήσεων του οφθαλμού, συνδυάζοντας τη σύγχρονη επιστημονική γνώση, την εξειδικευμένη χειρουργική εμπειρία και την προηγμένη τεχνολογία.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Παθολογική Κλινική",
+      "slug": "pathologiki",
+      "sector": "pathology",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82754",
+      "is_bookable": true,
+      "sort_order": 7,
+      "description": "Διευθυντής της Παθολογικής Κλινικής και Υποδιευθυντής του ΝΝΚ είναι ο Πλοίαρχος (ΥΙ) Ηλίας Ευαγ. Μαζοκοπάκης ΠΝ.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Καρδιολογική Κλινική",
+      "slug": "kardiologiki",
+      "sector": "pathology",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82751",
+      "is_bookable": true,
+      "sort_order": 8,
+      "description": "Η Καρδιολογική Κλινική ΝΝΚ παρέχει υπηρεσίες σύγχρονης καρδιολογίας, που ανήκουν σε ένα ευρύ φάσμα αναγκών, από τον καρδιολογικό έλεγχο και τη διαγνωστική διερεύνηση έως τη νοσηλεία και την παρακολούθηση των ασθενών.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Ψυχιατρική Κλινική",
+      "slug": "psychiatriki",
+      "sector": "pathology",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82649",
+      "is_bookable": true,
+      "sort_order": 9,
+      "description": "Η Ψυχιατρική Κλινική του Ναυτικού Νοσοκομείου Κρήτης αποτελεί υπηρεσία ψυχικής υγείας, με βασικό στόχο την παροχή υψηλού επιπέδου ολοκληρωμένης και εξατομικευμένης φροντίδας, σε ανθρώπους που αντιμετωπίζουν ψυχολογικές ή ψυχιατρικές δυσκολίες.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Τμήμα Γενικής Οδοντιατρικής",
+      "slug": "odontiatriko",
+      "sector": "dental",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82536",
+      "is_bookable": true,
+      "sort_order": 10,
+      "description": "Οδοντιατρικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Κλινική Πλαστικής Χειρουργικής",
+      "slug": "plastiki",
+      "sector": "surgical",
+      "location_floor": null,
+      "phone": "28210 82628",
+      "is_bookable": true,
+      "sort_order": 11,
+      "description": "Εξωτερικό ιατρείο πλαστικής χειρουργικής κατόπιν ραντεβού.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "Πνευμονολογικό ιατρείο",
+      "slug": "pneumonologiko",
+      "sector": "pathology",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82750",
+      "is_bookable": true,
+      "sort_order": 14,
+      "description": "Πνευμονολογικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000016",
+      "name": "Αναισθησιολογικό Τμήμα",
+      "slug": "anaisthisiologiko",
+      "sector": "surgical",
+      "location_floor": null,
+      "phone": "28210 82753",
+      "is_bookable": false,
+      "sort_order": 16,
+      "description": "Αναισθησία και ανάνηψη για το χειρουργείο. Δεν κλείνεται ως εξωτερικό ιατρείο.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000017",
+      "name": "Χειρουργείο",
+      "slug": "cheirourgeio",
+      "sector": "surgical",
+      "location_floor": null,
+      "phone": "28210 82628",
+      "is_bookable": false,
+      "sort_order": 17,
+      "description": "Δύο χειρουργικές αίθουσες και αποστείρωση. Προγραμματισμός μέσω της κλινικής που χειρουργεί.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000018",
+      "name": "Ακτινολογικό Τμήμα",
+      "slug": "aktinologiko",
+      "sector": "laboratory",
+      "location_floor": null,
+      "phone": "28210 82539",
+      "is_bookable": false,
+      "sort_order": 18,
+      "description": "Το Ακτινολογικό Τμήμα του ΝΝΚ πραγματοποιεί απεικονιστικές εξετάσεις με παραπεμπτικό.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Βιοπαθολογικό Τμήμα",
+      "slug": "viopathologiko",
+      "sector": "laboratory",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82755",
+      "is_bookable": false,
+      "sort_order": 19,
+      "description": "Εργαστηριακές εξετάσεις με παραπεμπτικό. Τα αποτελέσματα αποδεσμεύονται από το εργαστήριο.",
+      "visiting_notes": null,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Διαιτολογικό Ιατρείο",
+      "slug": "diaitologiko",
+      "sector": "outpatient",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82750",
+      "is_bookable": false,
+      "sort_order": 21,
+      "description": "Το Γραφείο Διαιτολόγου – Διατροφολόγου του Νοσοκομείου Ναυτικού Κρήτης (ΝΝΚ) παρέχει εξειδικευμένη διατροφική φροντίδα, με στόχο την πρόληψη και αντιμετώπιση νοσημάτων, τη βελτίωση της θρεπτικής κατάστασης και την υποστήριξη της θεραπευτικής αγωγής. Ο Διαιτολόγος – Διατροφολόγος αποτελεί αναπόσπαστο μέλος της διεπιστημονικής ομάδας υγείας και συνεργάζεται στενά με τους ιατρούς, το νοσηλευτικό προσωπικό και τις λοιπές επαγγελματικές ομάδες για την παροχή ολοκληρωμένης και εξατομικευμένης φροντίδας.",
+      "visiting_notes": "Δευτέρα και Παρασκευή 09:30–11:00, κατόπιν ραντεβού.",
+      "created_at": "2026-11-11T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Τμήμα Ψυχολογίας",
+      "slug": "psychologia",
+      "sector": "outpatient",
+      "location_floor": "1ος όροφος",
+      "phone": "28210 82795",
+      "is_bookable": false,
+      "sort_order": 22,
+      "description": "Το Τμήμα Ψυχολογίας λειτουργεί στο πλαίσιο της Ψυχιατρικής Κλινικής του ΝΝΚ, παρέχοντας ψυχολογική αξιολόγηση, συμβουλευτική και ψυχοθεραπευτική υποστήριξη.",
+      "visiting_notes": "Πληροφορίες προγραμματισμού μέσω της Ψυχιατρικής Κλινικής.",
+      "created_at": "2026-11-11T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Ιατρείο Πόνου",
+      "slug": "iatreio-ponou",
+      "sector": "surgical",
+      "location_floor": null,
+      "phone": null,
+      "is_bookable": false,
+      "sort_order": 23,
+      "description": "Το Ιατρείο Πόνου ανακουφίζει τους ασθενείς από τον οξύ ή χρόνιο πόνο και από το άγχος που προκαλεί ένα χρόνιο ή απειλητικό για τη ζωή νόσημα. Στόχος είναι η διαφύλαξη και η βελτιστοποίηση της ποιότητας ζωής των ασθενών και των φροντιστών τους.",
+      "visiting_notes": null,
+      "created_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Φυσικοθεραπευτήριο",
+      "slug": "fysikotherapeftirio",
+      "sector": "outpatient",
+      "location_floor": null,
+      "phone": "28210 82537",
+      "is_bookable": false,
+      "sort_order": 24,
+      "description": "Θεραπεία και προγράμματα αποκατάστασης για εξωτερικούς και νοσηλευόμενους ασθενείς, κατόπιν παραπομπής ιατρού.",
+      "visiting_notes": null,
+      "created_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Κεντρική Αποστείρωση",
+      "slug": "aposteirosi",
+      "sector": "surgical",
+      "location_floor": null,
+      "phone": "28210 82756",
+      "is_bookable": false,
+      "sort_order": 25,
+      "description": "Το τμήμα Κεντρικής Αποστείρωσης του Ναυτικού Νοσοκομείου Κρήτης (ΝΝΚ) υπάγεται στη Διεύθυνση Νοσηλευτικής Υπηρεσίας και καλύπτει τις ανάγκες αποστείρωσης όλων των επιμέρους τμημάτων του νοσηλευτικού ιδρύματος (Χειρουργείο, Αναισθησιολογικό, Τμήμα Επειγόντων Περιστατικών και Εξωτερικά Ιατρεία).",
+      "visiting_notes": null,
+      "created_at": "2026-12-07T00:00:00.000Z"
+    }
+  ],
+  "photography": {
+    "epeigonta": {
+      "src": "/media/hospital/epeigonta.webp",
+      "alt": "Ενδεικτική απεικόνιση χώρου επειγόντων με φορείο, μόνιτορ και εξοπλισμό υποστήριξης",
+      "sourceFile": "Hospital Emergency Assessment Room.png",
+      "generated": true
+    },
+    "ypervariki": {
+      "src": "/media/hospital/ypervariki.webp",
+      "alt": "Ενδεικτική απεικόνιση υπερβαρικού θαλάμου με πίνακα ελέγχου σε κλινικό χώρο",
+      "sourceFile": "Hyperbaric Chamber Control Room.png",
+      "generated": true
+    },
+    "orthopediki": {
+      "src": "/media/hospital/orthopediki.webp",
+      "alt": "Ενδεικτική απεικόνιση ορθοπεδικού εξεταστηρίου με εξεταστική κλίνη, ακτινογραφίες και ανατομικό μοντέλο γόνατος",
+      "sourceFile": "Orthopedic Examination Room with Knee X-Rays.png",
+      "generated": true
+    },
+    "orl": {
+      "src": "/media/hospital/orl.webp",
+      "alt": "Ενδεικτική απεικόνιση εξεταστηρίου ΩΡΛ με εξεταστική έδρα, μονάδα εργαλείων και οθόνη ενδοσκόπησης",
+      "sourceFile": "Bright ENT Examination Room.png",
+      "generated": true
+    },
+    "ofthalmologiki": {
+      "src": "/media/hospital/ofthalmologiki.webp",
+      "alt": "Ενδεικτική απεικόνιση οφθαλμολογικού εξεταστηρίου με σχισμοειδή λυχνία, εξεταστική έδρα και διαγνωστικό εξοπλισμό",
+      "sourceFile": "Modern Ophthalmology Exam Room.png",
+      "generated": true
+    },
+    "pathologiki": {
+      "src": "/media/hospital/pathologiki.webp",
+      "alt": "Ενδεικτική απεικόνιση παθολογικού εξεταστηρίου με εξεταστική κλίνη, γραφείο και συσκευή μέτρησης ζωτικών σημείων",
+      "sourceFile": "Modern Medical Examination Room.png",
+      "generated": true
+    },
+    "kardiologiki": {
+      "src": "/media/hospital/kardiologiki.webp",
+      "alt": "Ενδεικτική απεικόνιση καρδιολογικού εξεταστηρίου με υπερηχογράφο καρδιάς, εξεταστική κλίνη και ηλεκτροκαρδιογράφο",
+      "sourceFile": "Modern Cardiology Ultrasound Exam Room.png",
+      "generated": true
+    },
+    "psychiatriki": {
+      "src": "/media/hospital/psychiatriki.webp",
+      "alt": "Ενδεικτική απεικόνιση χώρου ψυχιατρικής συμβουλευτικής με γραφείο, καθίσματα και φυσικό φωτισμό",
+      "sourceFile": "Bright Minimalist Office Consultation Room.png",
+      "generated": true
+    },
+    "plastiki": {
+      "src": "/media/hospital/plastiki.webp",
+      "alt": "Ενδεικτική απεικόνιση εξεταστηρίου πλαστικής χειρουργικής με εξεταστική κλίνη, κλινικό φωτιστικό και τροχήλατο υγειονομικού υλικού",
+      "sourceFile": "Modern Medical Examination Room (1).png",
+      "generated": true
+    },
+    "pneumonologiko": {
+      "src": "/media/hospital/pneumonologiko.webp",
+      "alt": "Ενδεικτική απεικόνιση πνευμονολογικού εξεταστηρίου με σπιρόμετρο, υπολογιστή και εξεταστική κλίνη",
+      "sourceFile": "Pulmonary Function Testing Room.png",
+      "generated": true
+    },
+    "anaisthisiologiko": {
+      "src": "/media/hospital/anaisthisiologiko.webp",
+      "alt": "Ενδεικτική απεικόνιση αναισθησιολογικού εξοπλισμού με μηχάνημα αναισθησίας, μόνιτορ ζωτικών σημείων και χειρουργική τράπεζα",
+      "sourceFile": "Modern Operating Room Anesthesia Setup.png",
+      "generated": true
+    },
+    "diaitologiko": {
+      "src": "/media/hospital/diaitologiko.webp",
+      "alt": "Ενδεικτική απεικόνιση διαιτολογικού γραφείου με χώρο συμβουλευτικής, ζυγαριά με αναστημόμετρο και αναλυτή σύστασης σώματος",
+      "sourceFile": "Bright Dietetics Consultation Room.png",
+      "generated": true
+    },
+    "psychologia": {
+      "src": "/media/hospital/psychologia.webp",
+      "alt": "Ενδεικτική απεικόνιση χώρου ψυχολογικής υποστήριξης με πολυθρόνες συζήτησης, γραφείο και φυσικό φωτισμό",
+      "sourceFile": "Modern Office Consultation Room.png",
+      "generated": true
+    },
+    "cheirourgiki": {
+      "src": "/media/hospital/operating-room.jpg",
+      "alt": "Ιατρική ομάδα στο χειρουργείο του Ναυτικού Νοσοκομείου Κρήτης",
+      "sourceFile": "Χειρουργείο.jpg",
+      "sourceFolder": "https://drive.google.com/drive/folders/1NKm8eEbAo88TZ6Z8Fgc3UKXB46CtOj5K"
+    },
+    "cheirourgeio": {
+      "src": "/media/hospital/operating-room.jpg",
+      "alt": "Ιατρική ομάδα στο χειρουργείο του Ναυτικού Νοσοκομείου Κρήτης",
+      "sourceFile": "Χειρουργείο.jpg",
+      "sourceFolder": "https://drive.google.com/drive/folders/1NKm8eEbAo88TZ6Z8Fgc3UKXB46CtOj5K"
+    },
+    "aktinologiko": {
+      "src": "/media/hospital/ct-scanner.jpg",
+      "alt": "Ο αξονικός τομογράφος στο Ακτινολογικό Τμήμα του ΝΝΚ",
+      "sourceFile": "Αξονικός Τομογράφος 1.jpg",
+      "sourceFolder": "https://drive.google.com/drive/folders/1IvxiQfZ2RL4T2gBkVpSYDaVDHAX6qUpo"
+    },
+    "viopathologiko": {
+      "src": "/media/hospital/laboratory.jpg",
+      "alt": "Αιμοληψία στο Μικροβιολογικό του Ναυτικού Νοσοκομείου Κρήτης",
+      "sourceFile": "Μικροβιολογικό.jpg",
+      "sourceFolder": "https://drive.google.com/drive/folders/18ePK8gCXEjhnYw0UFD00TknVt9DUV4Uk"
+    },
+    "odontiatriko": {
+      "src": "/media/hospital/dental.jpg",
+      "alt": "Οδοντιατρική έδρα και εξοπλισμός στο οδοντιατρείο του ΝΝΚ",
+      "sourceFile": "Οδοντιατρείο.jpg",
+      "sourceFolder": "https://drive.google.com/drive/folders/1mX02ZSBLKENZoj8PrvP5KSC8UWJW2RwY"
+    }
+  }
+}

@@ -22,23 +22,8 @@ function queueShaderWarmup(job: () => void) {
   };
   shaderWarmTimer = window.setTimeout(pump, 50);
 }
-// @ts-expect-error -- three module types not resolved from build/ entry
-import {
-  ClampToEdgeWrapping,
-  Color,
-  LinearFilter,
-  Mesh,
-  OrthographicCamera,
-  PlaneGeometry,
-  RGBAFormat,
-  Scene,
-  ShaderMaterial,
-  TextureLoader,
-  UnsignedByteType,
-  Vector2,
-  WebGLRenderer,
-  WebGLRenderTarget,
-} from "three";
+// @ts-expect-error -- this project does not include three's optional type package.
+import { ClampToEdgeWrapping, Color, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, TextureLoader, UnsignedByteType, Vector2, WebGLRenderer, WebGLRenderTarget } from "three";
 
 type BlueDitherImageProps = {
   src: string;
@@ -52,6 +37,12 @@ type BlueDitherImageProps = {
    */
   scrollIn?: boolean;
   enter?: { y: number; rot: number };
+  local?: boolean;
+  originalOnHover?: boolean;
+  objectPositionY?: number;
+  interactive?: boolean;
+  onReady?: () => void;
+  onUnavailable?: () => void;
 };
 
 /**
@@ -66,16 +57,24 @@ export function BlueDitherImage({
   className,
   scrollIn = false,
   enter,
+  local = false,
+  originalOnHover = false,
+  objectPositionY = .5,
+  interactive = true,
+  onReady,
+  onUnavailable,
 }: BlueDitherImageProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
+    if (!mounted) return;
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
@@ -85,13 +84,19 @@ export function BlueDitherImage({
     // OCI canvas is position:fixed on the viewport (z-index -1). The bitmap
     // never scrolls, so Chrome does not discard it between frames. Planes
     // move inside the scene. alpha so the page shows through outside the plate.
-    const renderer = new WebGLRenderer({
+    let renderer;
+    try {
+      renderer = new WebGLRenderer({
       canvas,
       antialias: true,
       alpha: true,
       premultipliedAlpha: false,
       powerPreference: "high-performance",
-    });
+      });
+    } catch {
+      onUnavailable?.();
+      return;
+    }
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
 
@@ -196,6 +201,7 @@ export function BlueDitherImage({
         tMap: { value: null },
         uTextureSize: { value: new Vector2(1, 1) },
         uPlaneSize: { value: new Vector2(1, 1) },
+        uObjectPositionY: { value: objectPositionY },
         uResolution: { value: new Vector2(1, 1) },
         uColorDark: { value: new Color(ink) },
         uColorLight: { value: new Color(paper) },
@@ -234,6 +240,7 @@ precision highp float;
 uniform sampler2D tMap;
 uniform vec2 uTextureSize;
 uniform vec2 uPlaneSize;
+uniform float uObjectPositionY;
 uniform vec2 uResolution;
 uniform vec3 uColorDark;
 uniform vec3 uColorLight;
@@ -389,7 +396,7 @@ void main() {
   } else {
       float s = textureAspect / planeAspect;
       scale  = vec2(1.0, s);
-      offset = vec2(0.0, (1.0 - s) * 0.5);
+      offset = vec2(0.0, (1.0 - s) * (1.0 - uObjectPositionY));
   }
 
   vec2 zoomedUv = vUv / uZoom;
@@ -443,10 +450,11 @@ void main() {
     const velocityAmplifier = 32;
     let skipNextDraw = true;
     let cancelled = false;
+    let needsRender = true;
+    const invalidate = () => { needsRender = true; };
     let lastW = 0;
     let lastH = 0;
     let resizeRaf = 0;
-    const bufSize = new Vector2();
     const startMs = performance.now();
 
     const clearTrail = () => {
@@ -465,14 +473,15 @@ void main() {
     // Buffer tracks the viewport, not the plate. Scrolling the plate must
     // not call setSize — that discards the bitmap and flashes.
     const resize = () => {
-      const w = Math.max(1, Math.round(window.innerWidth));
-      const h = Math.max(1, Math.round(window.innerHeight));
+      const w = Math.max(1, Math.round(local ? wrap.clientWidth : window.innerWidth));
+      const h = Math.max(1, Math.round(local ? wrap.clientHeight : window.innerHeight));
       if (w === lastW && h === lastH) return;
       lastW = w;
       lastH = h;
+      invalidate();
 
       // OCI: setPixelRatio(Math.min(devicePixelRatio, 2))
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, local ? 1.5 : 2);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       canvas.style.width = `${w}px`;
@@ -483,8 +492,8 @@ void main() {
       ditherMat.uniforms.uScreen.value.set(bufW, bufH);
       ditherMat.uniforms.uResolution.value.set(bufW, bufH);
 
-      trailA.setSize(w, h);
-      trailB.setSize(w, h);
+      trailA.setSize(interactive ? w : 1, interactive ? h : 1);
+      trailB.setSize(interactive ? w : 1, interactive ? h : 1);
       trailMat.uniforms.uAspect.value = w / Math.max(h, 1);
       clearTrail();
 
@@ -504,7 +513,8 @@ void main() {
     const spin = { rot: 0 };
 
     const place = () => {
-      const rect = wrap.getBoundingClientRect();
+      const bounds = wrap.getBoundingClientRect();
+      const rect = local ? { left: 0, top: 0, width: wrap.clientWidth, height: wrap.clientHeight } : bounds;
       const vw = Math.max(lastW, 1);
       const vh = Math.max(lastH, 1);
       mesh.scale.set(Math.max(rect.width, 1) / 2, Math.max(rect.height, 1) / 2, 1);
@@ -519,7 +529,6 @@ void main() {
         Math.max(rect.height, 1),
       );
 
-      const dpr = renderer.getPixelRatio();
       // Scissor to the axis-aligned box of the rotated plane, not the whole
       // viewport. A full-canvas clear on every image was the scroll hitch.
       const hw = rect.width / 2;
@@ -536,14 +545,15 @@ void main() {
       const y1 = Math.min(cy + bh, vh);
       const sw = Math.max(0, x1 - x0);
       const sh = Math.max(0, y1 - y0);
-      const onScreen = sw > 0.5 && sh > 0.5 && rect.width > 1 && rect.height > 1;
+      const onScreen = sw > 0.5 && sh > 0.5 && rect.width > 1 && rect.height > 1
+        && (!local || (bounds.bottom > 0 && bounds.top < window.innerHeight));
       return {
         visible: onScreen,
         clip: onScreen,
-        sx: Math.round(x0 * dpr),
-        sy: Math.round((vh - y1) * dpr),
-        sW: Math.max(0, Math.round(sw * dpr)),
-        sH: Math.max(0, Math.round(sh * dpr)),
+        sx: x0,
+        sy: vh - y1,
+        sW: sw,
+        sH: sh,
       };
     };
 
@@ -551,7 +561,7 @@ void main() {
     // black, so skip that pass — four of them per frame were hitching scroll.
     let trailEnergy = 0;
     const updateTrail = () => {
-      if (reduceMotion) return false;
+      if (reduceMotion || !interactive) return false;
 
       const dx = pointerTarget.x - lastPointer.x;
       const dy = pointerTarget.y - lastPointer.y;
@@ -585,17 +595,20 @@ void main() {
 
     // OCI Canvas._update via gsap.ticker — always on
     let showing = false;
+    let reportedReady = false;
     let lastClear: { x: number; y: number; w: number; h: number } | null = null;
     const tick = () => {
       if (cancelled) return;
+      // Local canvases move with CSS; scrolling a finished image needs no GPU redraw.
+      if (local && !needsRender && trailEnergy < .01) return;
       // OCI Media.update: uTime = e * 0.001 (e = gsap time in seconds)
       const elapsedSec = (performance.now() - startMs) / 1000;
       ditherMat.uniforms.uTime.value = elapsedSec * 0.001;
 
       updateTrail();
       const hit = place();
-      renderer.getDrawingBufferSize(bufSize);
-      renderer.setViewport(0, 0, bufSize.x, bufSize.y);
+      // Three applies devicePixelRatio itself to viewport and scissor coordinates.
+      renderer.setViewport(0, 0, lastW, lastH);
       renderer.setClearColor(0x000000, 0);
       if (!hit.visible || !hit.clip) {
         if (showing) {
@@ -617,6 +630,11 @@ void main() {
       renderer.setScissorTest(true);
       renderer.clear(true, false, false);
       renderer.render(scene, camera);
+      needsRender = false;
+      if (!reportedReady && ditherMat.uniforms.tMap.value) {
+        reportedReady = true;
+        onReady?.();
+      }
       renderer.setScissorTest(false);
       lastClear = { x: hit.sx, y: hit.sy, w: hit.sW, h: hit.sH };
     };
@@ -625,21 +643,27 @@ void main() {
     const onPointerMove = (e: PointerEvent) => {
       const rect = wrap.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) return;
-      const vw = Math.max(window.innerWidth, 1);
-      const vh = Math.max(window.innerHeight, 1);
-      const x = e.clientX / vw;
-      const y = 1 - e.clientY / vh;
+      const vw = Math.max(local ? rect.width : window.innerWidth, 1);
+      const vh = Math.max(local ? rect.height : window.innerHeight, 1);
+      const x = (e.clientX - (local ? rect.left : 0)) / vw;
+      const y = 1 - (e.clientY - (local ? rect.top : 0)) / vh;
       if (skipNextDraw) {
         lastPointer.set(x, y);
         skipNextDraw = false;
       }
       pointerTarget.set(x, y);
+      invalidate();
     };
 
     const onPointerLeave = () => {
       // OCI trail.reset()
       skipNextDraw = true;
       velocity = 0;
+      if (originalOnHover) gsap.to(ditherMat.uniforms.uDitherAmount, { value: 1, duration: reduceMotion ? 0 : .5, overwrite: true, onUpdate: invalidate });
+    };
+    const onPointerEnter = (event: PointerEvent) => {
+      onPointerMove(event);
+      if (originalOnHover) gsap.to(ditherMat.uniforms.uDitherAmount, { value: 0, duration: reduceMotion ? 0 : .5, overwrite: true, onUpdate: invalidate });
     };
 
     canvas.style.pointerEvents = "none";
@@ -653,7 +677,9 @@ void main() {
       generateMipmaps: boolean;
       flipY?: boolean;
       image?: { width: number; height: number };
+      dispose: () => void;
     }) => {
+      if (cancelled) { tex.dispose(); return; }
       // OCI: LinearFilter + ClampToEdge + no mipmaps.
       // (They set flipY=false after createImageBitmap({imageOrientation:"flipY"});
       //  TextureLoader already flips — leave default flipY.)
@@ -662,15 +688,16 @@ void main() {
       tex.magFilter = LinearFilter;
       tex.generateMipmaps = false;
       ditherMat.uniforms.tMap.value = tex;
+      invalidate();
       ditherMat.uniforms.uTextureSize.value.set(
         tex.image?.width || 1,
         tex.image?.height || 1,
       );
-    });
+    }, undefined, () => { if (!cancelled) onUnavailable?.(); });
 
     resize();
-    // After Lenis (priority 0) so the plane matches the box on the same frame.
-    gsap.ticker.add(tick, false, -1);
+    // Update each visible image on GSAP's shared frame loop.
+    gsap.ticker.add(tick);
 
     // First draw compiles the dither program. Do it now, on a few pixels,
     // so the compile doesn't freeze the scroll that reveals the image.
@@ -687,6 +714,7 @@ void main() {
       renderer.setScissorTest(false);
       mesh.position.copy(px);
       mesh.scale.copy(sc);
+      invalidate();
     });
 
     let enterTl: gsap.core.Timeline | null = null;
@@ -696,7 +724,7 @@ void main() {
       ditherMat.uniforms.uOpacity.value = 0;
       ditherMat.uniforms.uBias.value = 1;
 
-      enterTl = gsap.timeline({
+      if (!local) enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: wrap,
           start: "top bottom",
@@ -704,12 +732,12 @@ void main() {
           scrub: true,
         },
       });
-      enterTl.from(shift, { yOffset: enter?.y ?? gsap.utils.random(300, 400) }, 0);
+      enterTl?.from(shift, { yOffset: enter?.y ?? gsap.utils.random(300, 400) }, 0);
       const rot =
         enter?.rot ??
         gsap.utils.random(Math.PI * 0.25, Math.PI * 0.5) * gsap.utils.random(-1, 1);
       if (Math.abs(rot) > 0.001) {
-        enterTl.from(spin, { rot, ease: "power2.out" }, 0);
+        enterTl?.from(spin, { rot, ease: "power2.out" }, 0);
       }
 
       // DitherImage onEnter, fired once at top 85%.
@@ -721,17 +749,17 @@ void main() {
           gsap.fromTo(
             ditherMat.uniforms.uBias,
             { value: 1 },
-            { value: 0.1, duration: 2, ease: "power4.out" },
+            { value: 0.1, duration: 2, ease: "power4.out", onUpdate: invalidate },
           );
           gsap.fromTo(
             ditherMat.uniforms.uPixelSize,
             { value: 20 },
-            { value: 1, duration: 2, ease: "power4.out" },
+            { value: 1, duration: 2, ease: "power4.out", onUpdate: invalidate },
           );
           gsap.fromTo(
             ditherMat.uniforms.uOpacity,
             { value: 0 },
-            { value: 1, duration: 2, ease: "power4.out" },
+            { value: 1, duration: 2, ease: "power4.out", onUpdate: invalidate },
           );
         },
       });
@@ -745,26 +773,32 @@ void main() {
       });
     };
     window.addEventListener("resize", onResize);
+    const resizeObserver = local ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(wrap);
 
     // OCI listens on window; we scope to the plate so other page UI is fine
-    wrap.addEventListener("pointermove", onPointerMove);
-    wrap.addEventListener("pointerenter", onPointerMove);
-    wrap.addEventListener("pointerleave", onPointerLeave);
-    window.addEventListener("blur", onPointerLeave);
+    if (interactive) {
+      wrap.addEventListener("pointermove", onPointerMove);
+      wrap.addEventListener("pointerenter", onPointerEnter);
+      wrap.addEventListener("pointerleave", onPointerLeave);
+      window.addEventListener("blur", onPointerLeave);
+    }
 
     return () => {
       cancelled = true;
       gsap.ticker.remove(tick);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       window.removeEventListener("resize", onResize);
+      resizeObserver?.disconnect();
       enterTl?.scrollTrigger?.kill();
       enterTl?.kill();
       revealTrigger?.kill();
       gsap.killTweensOf(ditherMat.uniforms.uBias);
       gsap.killTweensOf(ditherMat.uniforms.uPixelSize);
       gsap.killTweensOf(ditherMat.uniforms.uOpacity);
+      gsap.killTweensOf(ditherMat.uniforms.uDitherAmount);
       wrap.removeEventListener("pointermove", onPointerMove);
-      wrap.removeEventListener("pointerenter", onPointerMove);
+      wrap.removeEventListener("pointerenter", onPointerEnter);
       wrap.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
       trailA.dispose();
@@ -774,12 +808,13 @@ void main() {
       ditherMat.dispose();
       ditherMat.uniforms.tMap.value?.dispose?.();
       renderer.dispose();
+      if (local) queueMicrotask(() => { if (!canvas.isConnected) renderer.forceContextLoss(); });
     };
-  }, [src, ink, paper, mounted, scrollIn, enter]);
+  }, [src, ink, paper, mounted, scrollIn, enter, local, originalOnHover, objectPositionY, interactive, onReady, onUnavailable]);
 
   return (
     <div ref={wrapRef} className={`op-dither-hit ${className ?? ""}`.trim()} aria-hidden="true">
-      {mounted
+      {local ? <canvas ref={canvasRef} className="hospital-dither-canvas" /> : mounted
         ? createPortal(
             <canvas ref={canvasRef} className="dither-fixed-canvas" />,
             document.body,

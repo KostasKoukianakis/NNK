@@ -1,14 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { PATIENT_SERVICES } from "@/lib/constants";
+import { useCms } from "@/components/cms/provider";
+import { Text as T } from "@/components/i18n/locale-provider";
+
+
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { HOSPITAL } from "@/lib/constants";
+import { useEffect, useRef, useState } from "react";
 import { MENU, type MenuNode } from "@/lib/content/site-map";
-import { cn, formatPhoneHref } from "@/lib/utils";
+import { SERVICE_DESIGNS } from "@/components/organization/service-design";
+import { cn } from "@/lib/utils";
+import { isRoomExperiencePath } from "@/lib/room-experience";
 import { CtaLink } from "@/components/ui/button";
-import { FULL_BLEED, PAGE_WIDTH } from "@/components/ui/glass";
+import { FULL_BLEED } from "@/components/ui/glass";
 import { SiteMark } from "@/components/layout/site-mark";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
+import { FullscreenMenu, type FullscreenMenuHandle } from "@/components/layout/fullscreen-menu";
+import { OrganizationDropdown } from "@/components/layout/organization-dropdown";
+import { Menu as MenuIcon, X } from "lucide-react";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -18,7 +28,7 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
-type MenuSlug = "nosokomeio" | "organosi" | "asthenis";
+type MenuSlug = "organosi" | "asthenis";
 
 type NavLink = {
   kind: "link";
@@ -42,12 +52,12 @@ const PRIMARY_NAV: Array<NavLink | NavMenu> = [
     match: (path) => path === "/",
   },
   {
-    kind: "menu",
-    slug: "nosokomeio",
+    kind: "link",
+    href: "/hospital",
     label: "Νοσοκομείο",
     match: (path) =>
       path.startsWith("/about") ||
-      path.startsWith("/history") ||
+      path.startsWith("/hospital") ||
       path.startsWith("/mission") ||
       path.startsWith("/p/nosokomeio"),
   },
@@ -59,6 +69,7 @@ const PRIMARY_NAV: Array<NavLink | NavMenu> = [
       path.startsWith("/organization") ||
       path.startsWith("/departments") ||
       path.startsWith("/p/organosi") ||
+      path === "/p/pye" ||
       path.startsWith("/p/parartima-nnp") ||
       path.startsWith("/p/odontiatriko-kentro") ||
       path.startsWith("/p/farmakeio"),
@@ -93,33 +104,6 @@ const PRIMARY_NAV: Array<NavLink | NavMenu> = [
   },
 ];
 
-function MobileBranch({ node }: { node: MenuNode }) {
-  if (node.children.length === 0) {
-    return (
-      <Link className="flex min-h-11 items-center px-2" href={node.url}>
-        {node.title}
-      </Link>
-    );
-  }
-
-  return (
-    <details className="rounded-xl">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-2">
-        <span>{node.title}</span>
-        <span aria-hidden="true">+</span>
-      </summary>
-      <div className="space-y-1 border-l border-white/20 pb-2 pl-3">
-        <Link className="flex min-h-11 items-center px-2 text-white/60" href={node.url}>
-          Άνοιγμα ενότητας
-        </Link>
-        {node.children.map((child) => (
-          <MobileBranch key={child.path.join("/")} node={child} />
-        ))}
-      </div>
-    </details>
-  );
-}
-
 function NavListItem({ title, href }: { title: string; href: string }) {
   return (
     <NavigationMenuLink asChild>
@@ -130,7 +114,7 @@ function NavListItem({ title, href }: { title: string; href: string }) {
           "transition-colors hover:bg-white/10 focus:bg-white/10 focus:outline-none",
         )}
       >
-        {title}
+        <T>{title}</T>
       </Link>
     </NavigationMenuLink>
   );
@@ -153,15 +137,31 @@ function DropdownPanel({ node }: { node: MenuNode }) {
 }
 
 export function SiteHeader() {
+  const { settings } = useCms();
+  const primaryNav: Array<NavLink | NavMenu> = settings?.navigation?.length ? settings.navigation.map(link => ({ kind: "link", ...link, match: path => path === link.href })) : PRIMARY_NAV;
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const emergency = HOSPITAL.phones.emergency[0];
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [homeOnLight, setHomeOnLight] = useState(false);
+  const [patientPastHero, setPatientPastHero] = useState(false);
+  const [onDarkFooter, setOnDarkFooter] = useState(false);
+  const [onDarkEditorial, setOnDarkEditorial] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<FullscreenMenuHandle>(null);
   const isHome = pathname === "/";
+  const isRoomExperience = isRoomExperiencePath(pathname);
   const isOrganogram = pathname === "/organization" || pathname.startsWith("/organization/");
   const isAnnouncements = pathname.startsWith("/announcements");
-  const isHistory = pathname.startsWith("/history");
-  const isContact = pathname.startsWith("/contact");
-  const isPatientPage =
+  const isHospital = pathname.startsWith("/hospital");
+  const isPharmacyRoom = pathname === "/p/organosi/farmakeftiki/nosokomeiako";
+  const hasEditorialHero = !isPharmacyRoom && (pathname === "/p/pye" ||
+    pathname === "/p/organosi/oikonomiki" ||
+    pathname === "/p/organosi/nosileftiki" ||
+    (pathname.startsWith("/p/") && Boolean(SERVICE_DESIGNS[pathname.slice(3)]?.editorial)));
+  const isClinicPage = pathname.startsWith("/departments/") && pathname !== "/departments/ypervariki";
+  const isPatientGuide =
     pathname.startsWith("/admission") ||
     pathname.startsWith("/outpatient") ||
     pathname.startsWith("/eligibility") ||
@@ -170,68 +170,170 @@ export function SiteHeader() {
     pathname.startsWith("/phones") ||
     pathname.startsWith("/rights") ||
     pathname.startsWith("/p/asthenis");
-  /* Light page + blue nav pills (transparent header, no utility strip) */
-  const isBlueNav = isAnnouncements || isPatientPage || isHistory;
-  const hideUtilityBar = isHome || isAnnouncements || isContact || isPatientPage || isHistory;
+  const isPatientPage = !isPharmacyRoom && (isPatientGuide ||
+    pathname === "/p/pye" ||
+    pathname.startsWith("/p/organosi/") ||
+    pathname === "/p/farmakeio" ||
+    isClinicPage);
+  const isBlueNav = !onDarkFooter && !(hasEditorialHero && onDarkEditorial) &&
+    (isAnnouncements || isPatientPage || isHospital || (isHome && homeOnLight));
 
-  const nosokomeio = MENU.find((item) => item.slug === "nosokomeio");
+  useEffect(() => {
+    if (!isPatientGuide) return;
+    let frame = 0;
+    const update = () => { frame = 0; setPatientPastHero(window.scrollY > 96); };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); };
+  }, [isPatientGuide, pathname]);
+
   const organosi = MENU.find((item) => item.slug === "organosi");
   const asthenis = MENU.find((item) => item.slug === "asthenis");
 
   const menuNodes: Record<MenuSlug, MenuNode | undefined> = {
-    nosokomeio,
     organosi,
     asthenis,
   };
 
   useEffect(() => {
-    setMobileOpen(false);
+    // Keep the menu over the outgoing page until Next commits the destination.
+    const frame = requestAnimationFrame(() => {
+      setMobileOpen(false);
+      setPendingHref(null);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let direction = 0;
+    let distance = 0;
+    let frame = requestAnimationFrame(() => {
+      frame = 0;
+      setHeaderHidden(false);
+    });
+    const update = () => {
+      frame = 0;
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, maxY));
+      const delta = y - lastY;
+      lastY = y;
+      const nextDirection = Math.sign(delta);
+      if (nextDirection && nextDirection !== direction) distance = 0;
+      if (nextDirection) direction = nextDirection;
+      distance += Math.abs(delta);
+
+      const keyboardFocus = headerRef.current?.querySelector(":focus-visible");
+      if (y <= (headerRef.current?.offsetHeight ?? 96) || mobileOpen || desktopMenuOpen || keyboardFocus) {
+        setHeaderHidden(false);
+        distance = 0;
+      } else if (distance >= (direction > 0 ? 20 : 10)) {
+        setHeaderHidden(direction > 0);
+        distance = 0;
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [pathname, mobileOpen, desktopMenuOpen]);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const midpoint = (headerRef.current?.querySelector(".site-chrome-inner")?.getBoundingClientRect().height ?? 96) / 2;
+      const footer = document.getElementById("site-footer");
+      const footerRect = footer?.getBoundingClientRect();
+      setOnDarkFooter(Boolean(footerRect && footerRect.top <= midpoint && footerRect.bottom > midpoint));
+      if (hasEditorialHero) {
+        const dark = document.querySelector('main [data-header-theme="dark"]');
+        const bounds = dark?.getBoundingClientRect();
+        setOnDarkEditorial(Boolean(bounds && bounds.top <= midpoint && bounds.bottom > midpoint));
+      }
+      if (!isHome) return;
+      const lightSections = document.querySelectorAll<HTMLElement>('[data-header-theme="light"]');
+      setHomeOnLight(Array.from(lightSections).some((section) => {
+        const rect = section.getBoundingClientRect();
+        const before = section.previousElementSibling;
+        const after = section.nextElementSibling;
+        // Switch halfway through the pixel band as its lighter color takes over.
+        const lead = before?.classList.contains("transition-cubes")
+          ? (before.querySelector(".pixel-transition")?.getBoundingClientRect().height ?? 0) / 2
+          : 0;
+        const tail = after?.classList.contains("transition-cubes")
+          ? after.getBoundingClientRect().height - (after.querySelector(".pixel-transition")?.getBoundingClientRect().height ?? 0) / 2
+          : 0;
+        return rect.top - lead <= midpoint && rect.bottom + tail > midpoint;
+      }));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [hasEditorialHero, isHome, pathname]);
 
   return (
     <header
+      ref={headerRef}
+      data-theme={isBlueNav ? "light" : "dark"}
+      data-transparent-nav={hasEditorialHero}
+      data-menu-open={mobileOpen}
+      data-scroll-hidden={headerHidden && !mobileOpen && !desktopMenuOpen}
+      data-patient-scrolled={isPatientGuide && patientPastHero}
+      onFocusCapture={() => setHeaderHidden(false)}
+      onClickCapture={event => {
+        if (!mobileOpen || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+        if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+        const destination = new URL(link.href, window.location.href);
+        if (destination.origin === window.location.origin && destination.pathname !== pathname) {
+          setPendingHref(destination.pathname);
+        } else {
+          setMobileOpen(false);
+          setPendingHref(null);
+        }
+      }}
       className={cn(
         "site-chrome z-40 bg-transparent",
         isBlueNav ? "text-[var(--blue)]" : "text-white",
-        isHome || isOrganogram ? "fixed inset-x-0 top-0" : "sticky top-0",
+        isHome || isOrganogram || isHospital || isClinicPage || isPatientGuide || hasEditorialHero || isRoomExperience ? "fixed inset-x-0 top-0" : "sticky top-0",
       )}
     >
-      {!hideUtilityBar ? (
-        <div className={cn(!isOrganogram && "border-b border-white/10 bg-[var(--blue)]/70 backdrop-blur-md")}>
-          <div className={cn(PAGE_WIDTH, "flex flex-wrap items-center justify-between gap-2 py-[0.5em] text-[0.7em]")}>
-            <p className="font-mono uppercase tracking-[0.08em] text-white/65">
-              {HOSPITAL.addressLine} · {HOSPITAL.secretariatHours}
-            </p>
-            <a
-              className="font-mono font-medium tracking-wide text-[var(--emergency)]"
-              href={formatPhoneHref(emergency)}
-            >
-              Επείγοντα {emergency}
-            </a>
-          </div>
-        </div>
-      ) : null}
-
+      {mobileOpen && <div className="site-menu-surface" aria-hidden="true" />}
       <div className="relative">
         <div
           className={cn(
             FULL_BLEED,
             "site-chrome-inner flex items-center justify-between gap-x-[0.75em]",
-            "xl:grid xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)_minmax(0,auto)] xl:items-center",
+            "min-[1440px]:grid min-[1440px]:grid-cols-[minmax(0,auto)_minmax(0,1fr)_minmax(0,auto)] min-[1440px]:items-center",
           )}
         >
-          <Link href="/" className="relative z-20 min-w-0 shrink-0 justify-self-start">
-            <SiteMark light={!isBlueNav} />
+          <Link href="/" className="relative z-20 min-w-0 justify-self-start">
+            <SiteMark light={!isBlueNav && !mobileOpen} />
           </Link>
 
           <NavigationMenu
+            onValueChange={(value) => setDesktopMenuOpen(value !== "")}
             className={cn(
-              "nav-pill !overflow-visible hidden w-max max-w-full justify-self-center xl:flex",
+              "nav-pill !overflow-visible !hidden w-max max-w-full justify-self-center min-[1440px]:!flex",
               isBlueNav && "nav-pill-on-light",
             )}
           >
             <NavigationMenuList className="gap-0 space-x-0">
-              {PRIMARY_NAV.map((item) =>
+              {primaryNav.map((item) =>
                 item.kind === "link" ? (
                   <NavigationMenuItem key={item.href}>
                     <NavigationMenuLink asChild>
@@ -240,7 +342,7 @@ export function SiteHeader() {
                         className="nav-pill-link"
                         data-active={item.match(pathname) ? "true" : "false"}
                       >
-                        {item.label}
+                        <T>{item.label}</T>
                       </Link>
                     </NavigationMenuLink>
                   </NavigationMenuItem>
@@ -250,10 +352,13 @@ export function SiteHeader() {
                       className="nav-pill-link h-auto bg-transparent px-[0.72em] py-[0.7em] text-[0.78em]"
                       data-active={item.match(pathname) ? "true" : "false"}
                     >
-                      {item.label}
+                      <T>{item.label}</T>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      {menuNodes[item.slug] ? <DropdownPanel node={menuNodes[item.slug]!} /> : null}
+                      {menuNodes[item.slug] ? item.slug === "organosi"
+                        ? <OrganizationDropdown node={menuNodes[item.slug]!} pathname={pathname} />
+                        : <DropdownPanel node={menuNodes[item.slug]!} />
+                        : null}
                     </NavigationMenuContent>
                   </NavigationMenuItem>
                 ),
@@ -261,74 +366,32 @@ export function SiteHeader() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          <div
-            className={cn(
-              "relative z-20 hidden shrink-0 justify-self-end xl:flex",
-              isBlueNav && "nav-pill nav-pill-on-light nav-pill-right",
-            )}
-          >
-            <CtaLink href="/portal/book" className="nav-cta">
-              Ραντεβού
-            </CtaLink>
-          </div>
-
+          <div className="site-header-actions nav-pill relative z-20 flex shrink-0 items-center justify-self-end gap-[0.5em] text-inherit">
+          <div className="site-header-controls flex items-center gap-[0.3em]">
+          <LanguageSwitch />
           <button
             type="button"
             className={cn(
-              "min-h-11 justify-self-end rounded-md px-3 xl:hidden",
-              isBlueNav
-                ? "border border-[var(--blue)]/25 text-[var(--blue)]"
-                : "border border-white/25",
+              "min-h-11 justify-self-end rounded-md px-2 min-[1440px]:hidden",
+              "site-mobile-menu-button cursor-pointer",
             )}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
-            onClick={() => setMobileOpen((value) => !value)}
+            aria-haspopup="dialog"
+            onClick={() => { if (mobileOpen) menuRef.current?.close(); else { setPendingHref(null); setMobileOpen(true); } }}
           >
-            {mobileOpen ? "Κλείσιμο" : "Μενού"}
+            <span className="site-mobile-menu-label"><T>{mobileOpen ? "Κλείσιμο" : "Μενού"}</T></span>
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <MenuIcon size={22} aria-hidden="true" />}
           </button>
+          </div>
+          <div className="site-header-appointment hidden shrink-0 min-[1440px]:flex">
+            <CtaLink href={PATIENT_SERVICES.home} variant="accent" className="nav-cta"><T>Ραντεβού</T></CtaLink>
+          </div>
+          </div>
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div
-          id="mobile-nav"
-          className={cn(
-            PAGE_WIDTH,
-            "max-h-[70vh] overflow-auto py-4 xl:hidden",
-            isBlueNav
-              ? "border-t border-[var(--blue)]/10 bg-white text-[var(--blue)]"
-              : "border-t border-white/15 bg-[#033a8f]",
-          )}
-        >
-          <nav aria-label="Κινητή πλοήγηση" className="flex flex-col">
-            <a className="flex min-h-11 items-center px-2 text-[var(--emergency)]" href={formatPhoneHref(emergency)}>
-              Επείγοντα {emergency}
-            </a>
-            {PRIMARY_NAV.map((item) =>
-              item.kind === "link" ? (
-                <Link key={item.href} className="flex min-h-11 items-center px-2" href={item.href}>
-                  {item.label}
-                </Link>
-              ) : menuNodes[item.slug] ? (
-                <div key={item.slug}>
-                  <p
-                    className={cn(
-                      "px-2 pt-3 text-xs font-medium uppercase tracking-[0.08em]",
-                      isBlueNav ? "text-[var(--blue)]/45" : "text-white/50",
-                    )}
-                  >
-                    {item.label}
-                  </p>
-                  <MobileBranch node={menuNodes[item.slug]!} />
-                </div>
-              ) : null,
-            )}
-            <CtaLink href="/portal/book" className="mt-3">
-              Κλείσιμο ραντεβού
-            </CtaLink>
-          </nav>
-        </div>
-      ) : null}
+      <FullscreenMenu ref={menuRef} open={mobileOpen} onOpenChange={setMobileOpen} pathname={pathname} pending={pendingHref !== null} />
     </header>
   );
 }

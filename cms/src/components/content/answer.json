@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_content_answer",
+  "info": {
+    "displayName": "answer"
+  },
+  "attributes": {
+    "question": {
+      "type": "text"
+    },
+    "answer": {
+      "type": "text"
+    }
+  }
+}

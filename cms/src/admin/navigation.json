@@ -1,0 +1,384 @@
+[
+  {
+    "id": "primary-0",
+    "label": "Αρχική",
+    "href": "/",
+    "children": []
+  },
+  {
+    "id": "primary-1",
+    "label": "Νοσοκομείο",
+    "href": "/hospital",
+    "children": []
+  },
+  {
+    "id": "organosi",
+    "label": "Οργάνωση",
+    "href": "/organization",
+    "children": [
+      {
+        "id": "organosi/organogramma",
+        "label": "Οργανόγραμμα",
+        "href": "/organization",
+        "children": []
+      },
+      {
+        "id": "organosi/iatrikh",
+        "label": "ΔΙΥ",
+        "href": "/departments",
+        "children": [
+          {
+            "id": "organosi/iatrikh/oles-oi-klinikes",
+            "label": "Όλες οι κλινικές και τα τμήματα",
+            "href": "/departments",
+            "children": []
+          },
+          {
+            "id": "organosi/iatrikh/pye",
+            "label": "Περιοδικός Υγειονομικός Έλεγχος",
+            "href": "/p/pye",
+            "children": []
+          },
+          {
+            "id": "organosi/iatrikh/iatreio-ponou",
+            "label": "Ιατρείο Πόνου",
+            "href": "/departments/iatreio-ponou",
+            "children": []
+          },
+          {
+            "id": "organosi/iatrikh/cheirourgikos",
+            "label": "Χειρουργικός τομέας",
+            "href": "/p/organosi/iatrikh/cheirourgikos",
+            "children": [
+              {
+                "id": "organosi/iatrikh/cheirourgikos/cheirourgiki",
+                "label": "Χειρουργική Κλινική",
+                "href": "/departments/cheirourgiki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/cheirourgikos/orthopaidiki",
+                "label": "Ορθοπαιδική Κλινική",
+                "href": "/departments/orthopediki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/cheirourgikos/ofthalmologiki",
+                "label": "Οφθαλμολογική Κλινική",
+                "href": "/departments/ofthalmologiki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/cheirourgikos/orl",
+                "label": "ΩΡΛ",
+                "href": "/departments/orl",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/cheirourgikos/plastiki",
+                "label": "Πλαστική Χειρουργική",
+                "href": "/departments/plastiki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/cheirourgikos/anaisthisiologiko",
+                "label": "Αναισθησιολογικό",
+                "href": "/departments/anaisthisiologiko",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "organosi/iatrikh/pathologikos",
+            "label": "Παθολογικός τομέας",
+            "href": "/p/organosi/iatrikh/pathologikos",
+            "children": [
+              {
+                "id": "organosi/iatrikh/pathologikos/pathologiki",
+                "label": "Παθολογική Κλινική",
+                "href": "/departments/pathologiki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/pathologikos/a-kardiologiki",
+                "label": "Καρδιολογική Κλινική",
+                "href": "/departments/kardiologiki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/pathologikos/psychiatriki",
+                "label": "Ψυχιατρική Κλινική",
+                "href": "/departments/psychiatriki",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/pathologikos/ypervariki",
+                "label": "Καταδυτική και Υπερβαρική Ιατρική",
+                "href": "/departments/ypervariki",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "organosi/iatrikh/ypostirixi",
+            "label": "Υποστηρικτικά τμήματα",
+            "href": "/p/organosi/iatrikh/ypostirixi",
+            "children": [
+              {
+                "id": "organosi/iatrikh/ypostirixi/fysikotherapeftirio",
+                "label": "Φυσικοθεραπευτήριο",
+                "href": "/departments/fysikotherapeftirio",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/ypostirixi/aposteirosi",
+                "label": "Κεντρική Αποστείρωση",
+                "href": "/departments/aposteirosi",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/ypostirixi/diaitologiko",
+                "label": "Διαιτολογικό Ιατρείο",
+                "href": "/departments/diaitologiko",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/ypostirixi/psychologia",
+                "label": "Τμήμα Ψυχολογίας",
+                "href": "/departments/psychologia",
+                "children": []
+              },
+              {
+                "id": "organosi/iatrikh/ypostirixi/odontiatriko",
+                "label": "Οδοντιατρικό",
+                "href": "/departments/odontiatriko",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "organosi/nosileftiki",
+        "label": "Διεύθυνση Νοσηλευτικής Υπηρεσίας",
+        "href": "/p/organosi/nosileftiki",
+        "children": [
+          {
+            "id": "organosi/nosileftiki/ypiresia",
+            "label": "Νοσηλευτική Υπηρεσία",
+            "href": "/p/organosi/nosileftiki",
+            "children": []
+          },
+          {
+            "id": "organosi/nosileftiki/filosofia",
+            "label": "Φιλοσοφία και προτεραιότητες",
+            "href": "/p/organosi/nosileftiki/filosofia",
+            "children": []
+          },
+          {
+            "id": "organosi/nosileftiki/organosi",
+            "label": "Οργάνωση και αρμοδιότητες",
+            "href": "/p/organosi/nosileftiki/organosi",
+            "children": []
+          },
+          {
+            "id": "organosi/nosileftiki/diefthyntria",
+            "label": "Διευθύντρια Νοσηλευτικής Υπηρεσίας",
+            "href": "/p/organosi/nosileftiki/diefthyntria",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "organosi/dioikitiki",
+        "label": "Διεύθυνση Διοικητικής Υπηρεσίας",
+        "href": "/p/organosi/dioikitiki",
+        "children": [
+          {
+            "id": "organosi/dioikitiki/ypiresia",
+            "label": "Διοικητική Υπηρεσία",
+            "href": "/p/organosi/dioikitiki",
+            "children": []
+          },
+          {
+            "id": "organosi/dioikitiki/politiko-prosopiko",
+            "label": "Τμήμα Πολιτικού Προσωπικού",
+            "href": "/p/organosi/dioikitiki/politiko-prosopiko",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "organosi/oikonomiki",
+        "label": "Διεύθυνση Οικονομικής Υπηρεσίας",
+        "href": "/p/organosi/oikonomiki",
+        "children": []
+      },
+      {
+        "id": "organosi/farmakeftiki",
+        "label": "Διεύθυνση Φαρμακευτικής Υπηρεσίας",
+        "href": "/p/organosi/farmakeftiki",
+        "children": [
+          {
+            "id": "organosi/farmakeftiki/ypiresia",
+            "label": "Φαρμακευτική Υπηρεσία",
+            "href": "/p/organosi/farmakeftiki",
+            "children": []
+          },
+          {
+            "id": "organosi/farmakeftiki/stratiotiko",
+            "label": "Υποκατάστημα Στρατιωτικού Φαρμακείου",
+            "href": "/p/farmakeio",
+            "children": []
+          },
+          {
+            "id": "organosi/farmakeftiki/nosokomeiako",
+            "label": "Νοσοκομειακό φαρμακείο",
+            "href": "/p/organosi/farmakeftiki/nosokomeiako",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "organosi/ekpaidefsi",
+        "label": "Γραφείο Εκπαίδευσης ΝΝΚ",
+        "href": "/p/organosi/ekpaidefsi",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "asthenis",
+    "label": "Για τον ασθενή-ΛΥΥ",
+    "href": "/p/asthenis",
+    "children": [
+      {
+        "id": "asthenis/rantevou",
+        "label": "Κλείσιμο ραντεβού",
+        "href": "https://ekelynnk.opsyed.army.gr/",
+        "children": []
+      },
+      {
+        "id": "asthenis/logariasmos",
+        "label": "Ο λογαριασμός μου",
+        "href": "https://ekelynnk.opsyed.army.gr/",
+        "children": []
+      },
+      {
+        "id": "asthenis/aitima-prosvasis",
+        "label": "Εγγραφή στο σύστημα ραντεβού",
+        "href": "https://ekelynnk.opsyed.army.gr/register",
+        "children": []
+      },
+      {
+        "id": "asthenis/eisagogi",
+        "label": "Διαδικασία εισαγωγής και εξιτηρίου",
+        "href": "/admission",
+        "children": []
+      },
+      {
+        "id": "asthenis/exoterika-iatreia",
+        "label": "Εξωτερικά ιατρεία",
+        "href": "/outpatient",
+        "children": []
+      },
+      {
+        "id": "asthenis/odigies",
+        "label": "Οδηγίες",
+        "href": "/guidelines",
+        "children": []
+      },
+      {
+        "id": "asthenis/lista-cheirourgeiou",
+        "label": "Λίστα χειρουργείου",
+        "href": "/p/asthenis/lista-cheirourgeiou",
+        "children": []
+      },
+      {
+        "id": "asthenis/dikaiomata",
+        "label": "Γραφείο προστασίας δικαιωμάτων",
+        "href": "/rights",
+        "children": []
+      },
+      {
+        "id": "asthenis/dikaiouchoi",
+        "label": "Δικαιούχοι",
+        "href": "/eligibility",
+        "children": []
+      },
+      {
+        "id": "asthenis/kentriki-grammateia",
+        "label": "Κεντρική γραμματεία",
+        "href": "/p/asthenis/kentriki-grammateia",
+        "children": []
+      },
+      {
+        "id": "asthenis/prosvasi",
+        "label": "Πρόσβαση στο νοσοκομείο",
+        "href": "/access",
+        "children": []
+      },
+      {
+        "id": "asthenis/tilefonikos-katalogos",
+        "label": "Τηλεφωνικός κατάλογος",
+        "href": "/phones",
+        "children": []
+      },
+      {
+        "id": "asthenis/chrisimes-plirofories",
+        "label": "Χρήσιμες πληροφορίες",
+        "href": "/p/asthenis/chrisimes-plirofories",
+        "children": []
+      },
+      {
+        "id": "asthenis/erotimatologia",
+        "label": "Ερωτηματολόγια ικανοποίησης",
+        "href": "/p/asthenis/erotimatologia",
+        "children": [
+          {
+            "id": "asthenis/erotimatologia/esoterikon",
+            "label": "Εσωτερικών ασθενών",
+            "href": "/p/asthenis/erotimatologia/esoterikon",
+            "children": []
+          },
+          {
+            "id": "asthenis/erotimatologia/exoterikon",
+            "label": "Εξωτερικών ασθενών",
+            "href": "/p/asthenis/erotimatologia/exoterikon",
+            "children": []
+          },
+          {
+            "id": "asthenis/erotimatologia/aimodoton",
+            "label": "Αιμοδοτών",
+            "href": "/p/asthenis/erotimatologia/aimodoton",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "asthenis/efcharistia",
+        "label": "Ευχαριστήρια επιστολή",
+        "href": "/p/asthenis/efcharistia",
+        "children": []
+      },
+      {
+        "id": "asthenis/parapona",
+        "label": "Επιστολή παραπόνων και υποδείξεων",
+        "href": "/p/asthenis/parapona",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "primary-4",
+    "label": "Ανακοινώσεις",
+    "href": "/announcements",
+    "children": []
+  },
+  {
+    "id": "primary-5",
+    "label": "Επικοινωνία",
+    "href": "/contact",
+    "children": []
+  }
+]

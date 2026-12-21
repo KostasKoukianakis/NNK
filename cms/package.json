@@ -1,0 +1,31 @@
+{
+  "name": "nnk-cms",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "develop": "strapi develop",
+    "build": "strapi build",
+    "start": "strapi start",
+    "seed": "node scripts/seed.cjs",
+    "hydrate:pages": "node scripts/hydrate-pages.cjs"
+  },
+  "dependencies": {
+    "@strapi/provider-email-nodemailer": "5.67.0",
+    "@strapi/strapi": "5.67.0",
+    "pg": "8.23.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "^6.30.3",
+    "sharp": "0.35.5",
+    "styled-components": "^6.1.19"
+  },
+  "engines": {
+    "node": ">=22 <=26"
+  },
+  "overrides": {
+    "semver@>=7 <8": "7.8.6"
+  },
+  "devDependencies": {
+    "htmlparser2": "^6.1.0"
+  }
+}

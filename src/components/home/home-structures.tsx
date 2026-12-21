@@ -1,7 +1,9 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { StructureIllustration, type StructureVisualKind } from "./structure-illustration";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
-import Link from "next/link";
+import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { ArrowUpRight } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { CtaLink } from "@/components/ui/button";
@@ -13,19 +15,7 @@ type StructureItem = {
   title: string;
   body: string;
   href: string;
-  visual:
-    | "outpatient"
-    | "surgery"
-    | "map"
-    | "eligibility"
-    | "pharmacy"
-    | "education"
-    | "complaints"
-    | "survey"
-    | "rights"
-    | "dental"
-    | "hyperbaric"
-    | "emergency";
+  visual: StructureVisualKind;
 };
 
 /**
@@ -64,7 +54,7 @@ const STRUCTURES: StructureItem[] = [
   {
     label: "Φαρμακείο",
     title: "Στρατιωτικό φαρμακείο",
-    body: "Χορήγηση σε νοσηλευόμενους από το νοσοκομείο. Για εξωτερική συνταγή, η γραμματεία ενημερώνει για υποκατάστημα και ωράριο.",
+    body: "Υποκατάστημα στον 1ο όροφο του ΝΝΚ. Εξυπηρέτηση καθημερινά 09:00–13:00, τηλέφωνο 28210 82619.",
     href: "/p/farmakeio",
     visual: "pharmacy",
   },
@@ -72,20 +62,20 @@ const STRUCTURES: StructureItem[] = [
     label: "Εκπαίδευση",
     title: "Εκπαίδευση προσωπικού",
     body: "Η εκπαίδευση ιατρικού και νοσηλευτικού προσωπικού είναι μέρος της αποστολής του ΝΝΚ στη Σούδα.",
-    href: "/p/organosi/iatrikh/ekpaidefsi",
+    href: "/p/organosi/nosileftiki/organosi",
     visual: "education",
   },
   {
     label: "Παράπονα",
     title: "Παράπονα και υποδείξεις",
-    body: "Κατατίθενται στη γραμματεία. Δεν υπάρχει ηλεκτρονική φόρμα για ιατρικά παράπονα ή δεδομένα υγείας.",
+    body: "Υποβάλετε ηλεκτρονικά παράπονα και υποδείξεις στην αρμόδια υπηρεσία του ΝΝΚ, χωρίς δεδομένα υγείας.",
     href: "/p/asthenis/parapona",
     visual: "complaints",
   },
   {
     label: "Ικανοποίηση",
     title: "Ερωτηματολόγιο ικανοποίησης",
-    body: "Συμπληρώνεται στο νοσοκομείο μετά την εξέταση ή το εξιτήριο. Δεν υποβάλλεται online με δεδομένα υγείας.",
+    body: "Συμπληρώστε ανώνυμα το ηλεκτρονικό ερωτηματολόγιο μετά την εξέταση ή το εξιτήριο.",
     href: "/p/asthenis/erotimatologia",
     visual: "survey",
   },
@@ -119,117 +109,31 @@ const STRUCTURES: StructureItem[] = [
   },
 ];
 
-function StructureVisual({ kind }: { kind: StructureItem["visual"] }) {
-  const stroke = "rgba(255,255,255,0.88)";
-  const common = {
-    fill: "none" as const,
-    stroke,
-    strokeWidth: 1.25,
-    strokeLinecap: "square" as const,
-    strokeLinejoin: "miter" as const,
-  };
-
-  return (
-    <svg viewBox="0 0 320 320" className="size-full" aria-hidden="true">
-      {kind === "outpatient" && (
-        <>
-          <rect x="118" y="118" width="84" height="84" {...common} />
-          <path d="M160 40v78M160 202v78M40 160h78M202 160h78" {...common} />
-          <path d="M90 90h40M190 90h40M90 230h40M190 230h40" {...common} />
-          <rect x="148" y="148" width="24" height="24" {...common} />
-        </>
-      )}
-      {kind === "surgery" && (
-        <>
-          <rect x="70" y="90" width="180" height="140" {...common} />
-          <path d="M110 160h100M160 110v100" {...common} />
-          <path d="M90 70h40M190 250h40" {...common} />
-          <rect x="232" y="148" width="24" height="24" {...common} />
-        </>
-      )}
-      {kind === "map" && (
-        <>
-          <rect x="60" y="60" width="200" height="200" {...common} />
-          <path d="M60 120h200M60 180h200M120 60v200M180 60v200" {...common} />
-          <rect x="148" y="148" width="24" height="24" {...common} />
-        </>
-      )}
-      {kind === "eligibility" && (
-        <>
-          <path d="M60 80h80v40H60zM180 80h80v40h-80zM60 160h80v40H60zM180 160h80v40h-80zM120 220h80v40h-80z" {...common} />
-          <path d="M100 120v40M220 120v40M160 200v20" {...common} />
-          <rect x="148" y="148" width="24" height="24" {...common} />
-        </>
-      )}
-      {kind === "pharmacy" && (
-        <>
-          <rect x="90" y="70" width="140" height="180" {...common} />
-          <path d="M160 110v100M110 160h100" {...common} />
-          <path d="M70 100h20M230 100h20" {...common} />
-        </>
-      )}
-      {kind === "education" && (
-        <>
-          <path d="M60 120h200v100H60z" {...common} />
-          <path d="M100 120V90h120v30M130 150h60M130 175h40" {...common} />
-          <rect x="220" y="200" width="24" height="24" {...common} />
-        </>
-      )}
-      {kind === "complaints" && (
-        <>
-          <rect x="80" y="70" width="160" height="180" {...common} />
-          <path d="M110 120h100M110 150h80M110 180h60" {...common} />
-          <rect x="200" y="210" width="22" height="22" {...common} />
-        </>
-      )}
-      {kind === "survey" && (
-        <>
-          <rect x="70" y="80" width="180" height="160" {...common} />
-          <path d="M100 120h40M100 150h80M100 180h60" {...common} />
-          <rect x="210" y="110" width="20" height="20" {...common} />
-          <rect x="210" y="145" width="20" height="20" {...common} />
-        </>
-      )}
-      {kind === "rights" && (
-        <>
-          <path d="M160 50l90 40v70c0 50-40 90-90 110-50-20-90-60-90-110V90z" {...common} />
-          <path d="M130 150h60M160 130v60" {...common} />
-        </>
-      )}
-      {kind === "dental" && (
-        <>
-          <path d="M100 90c20-30 100-30 120 0 10 20 10 60-10 90-20 30-40 50-50 70-10-20-30-40-50-70-20-30-20-70-10-90z" {...common} />
-          <path d="M140 140h40M160 120v50" {...common} />
-        </>
-      )}
-      {kind === "emergency" && (
-        <>
-          <path d="M40 160h48l18-42 28 84 22-56 16 28h108" {...common} />
-          <rect x="236" y="148" width="24" height="24" {...common} />
-          <path d="M60 120v80M260 120v80" {...common} />
-        </>
-      )}
-      {kind === "hyperbaric" && (
-        <>
-          <rect x="70" y="70" width="180" height="180" {...common} />
-          <rect x="100" y="100" width="120" height="120" {...common} />
-          <rect x="128" y="128" width="64" height="64" {...common} />
-          <path d="M40 160h30M250 160h30" {...common} />
-        </>
-      )}
-    </svg>
-  );
-}
-
 function StructureCard({ item }: { item: StructureItem }) {
+  function tilt(event: PointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.setProperty("--card-tilt-x", `${-y * 5}deg`);
+    card.style.setProperty("--card-tilt-y", `${x * 7}deg`);
+    card.style.setProperty("--card-art-x", `${x * 8}px`);
+    card.style.setProperty("--card-art-y", `${y * 8}px`);
+  }
+  function resetTilt(event: PointerEvent<HTMLAnchorElement>) {
+    for (const name of ["--card-tilt-x", "--card-tilt-y", "--card-art-x", "--card-art-y"]) event.currentTarget.style.removeProperty(name);
+  }
   return (
     <Link
       href={item.href}
+      onPointerMove={tilt}
+      onPointerLeave={resetTilt}
       className="structure-card group relative flex h-full w-full flex-col overflow-hidden rounded-[0.375em] bg-[var(--blue)] text-white no-underline"
     >
       <div className="pointer-events-none absolute inset-0 z-10 flex items-start justify-between p-[0.5em_0.5em_1em_1.25em]">
         <span className="mt-[0.375em] rounded-[0.1875em] bg-white/15 px-[0.8em] py-[0.55em] font-mono text-[0.6em] uppercase tracking-[0.01em]">
-          {item.label}
+          <T>{item.label}</T>
         </span>
         <span
           aria-hidden="true"
@@ -240,15 +144,15 @@ function StructureCard({ item }: { item: StructureItem }) {
       </div>
 
       <div className="structure-visual w-full shrink-0">
-        <StructureVisual kind={item.visual} />
+        <StructureIllustration kind={item.visual} />
       </div>
 
       <div className="mt-[1.5em] flex flex-col gap-3 px-[1.25em] pb-[1.25em] pt-[0.5em]">
         <h3 className="text-[1.45em] font-normal leading-none tracking-[-0.02em] whitespace-normal">
-          {item.title}
+          <T>{item.title}</T>
         </h3>
         <p className="text-[1em] font-medium leading-[1.3] tracking-[-0.005em] whitespace-normal text-white/90">
-          {item.body}
+          <T>{item.body}</T>
         </p>
       </div>
     </Link>
@@ -256,7 +160,7 @@ function StructureCard({ item }: { item: StructureItem }) {
 }
 
 function useStructuresCarousel(
-  wrapperRef: RefObject<HTMLDivElement | null>,
+  stageRef: RefObject<HTMLDivElement | null>,
   trackRef: RefObject<HTMLDivElement | null>,
   boxRef: RefObject<HTMLDivElement | null>,
   enabled: boolean,
@@ -264,10 +168,10 @@ function useStructuresCarousel(
   useEffect(() => {
     if (!enabled) return;
 
-    const wrapper = wrapperRef.current;
+    const stage = stageRef.current;
     const cardsBox = boxRef.current;
     const track = trackRef.current;
-    if (!wrapper || !cardsBox || !track) return;
+    if (!stage || !cardsBox || !track) return;
 
     const items = Array.from(track.querySelectorAll<HTMLElement>(".structure-item"));
     if (!items.length) return;
@@ -277,54 +181,43 @@ function useStructuresCarousel(
     let startX = 0;
     let endX = 0;
     let moveX = 0;
+    let travelScroll = 1;
+    let cardGap = 0;
     let raf = 0;
     let ticking = false;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
     const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-    const getAutoY = (i: number) => [0, 100, 0, -120][i % 4]!;
-
-    const getCardScale = (vx: number, cardW: number, vw: number) => {
-      const center = vx + cardW * 0.5;
-      const fromX = vw + cardW * 0.35;
-      const toX = Math.max(80, vw * 0.18);
-      const t = clamp((fromX - center) / (fromX - toX), 0, 1);
-      // Keep on-screen cards closer in size to Cantor (less aggressive shrink)
-      return 0.82 + 0.26 * t;
-    };
 
     const measure = () => {
       if (!window.matchMedia("(min-width: 992px)").matches) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        ticking = false;
         items.forEach((el) => {
           el.style.transform = "";
         });
         return false;
       }
 
-      const third = items[2] || items[items.length - 1];
       const last = items[items.length - 1];
-      if (!third || !last) return false;
+      if (!last) return false;
 
-      const rightPad = 16;
-      const thirdRight = third.offsetLeft + third.offsetWidth;
-      startX = cardsBox.clientWidth - thirdRight - rightPad;
-
-      const lastRight = last.offsetLeft + last.offsetWidth;
-      const rightInset = cardsBox.clientWidth * 0.15;
-      endX = cardsBox.clientWidth - rightInset - lastRight;
+      const trackInset = track.getBoundingClientRect().left - cardsBox.getBoundingClientRect().left;
+      cardGap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      startX = (cardsBox.clientWidth - items[0].offsetWidth) / 2 - trackInset;
+      endX = (cardsBox.clientWidth - last.offsetWidth) / 2 - last.offsetLeft - trackInset;
       moveX = Math.max(1, startX - endX);
-
-      currentX = startX;
-      targetX = startX;
+      travelScroll = moveX * (window.innerWidth < 1440 ? 1.75 : 1.4);
+      stage.style.height = `${window.innerHeight + travelScroll}px`;
       return true;
     };
 
     const updateTargetFromScroll = () => {
-      const rect = wrapper.getBoundingClientRect();
-      const maxScroll = Math.max(1, wrapper.offsetHeight - window.innerHeight);
-      const passed = clamp(-rect.top, 0, maxScroll);
-      const progress = clamp(passed / maxScroll, 0, 1);
+      // Match the horizontal travel to the sticky interval without idle scroll at either end.
+      const passed = -stage.getBoundingClientRect().top;
+      const progress = clamp(passed / travelScroll, 0, 1);
       targetX = startX - moveX * progress;
     };
 
@@ -332,15 +225,21 @@ function useStructuresCarousel(
       ticking = false;
       currentX = lerp(currentX, targetX, 0.14);
 
-      const boxLeft = cardsBox.getBoundingClientRect().left;
+      const trackLeft = track.getBoundingClientRect().left;
       const vw = window.innerWidth;
+      const vh = window.innerHeight;
 
-      items.forEach((el, i) => {
-        const y = getAutoY(i);
-        const vx = boxLeft + el.offsetLeft + currentX;
-        const s = getCardScale(vx, el.offsetWidth, vw);
-        el.style.transform = `translate3d(${currentX.toFixed(2)}px,${y}px,0) scale(${s.toFixed(3)})`;
+      items.forEach((el) => {
+        const vx = trackLeft + el.offsetLeft + currentX;
+        const s = Math.min(1, (vh - 200) / el.offsetHeight);
+        const step = el.offsetWidth + cardGap;
+        const distance = (vx + el.offsetWidth / 2 - vw / 2) / step;
+        const halfSpace = (vh - el.offsetHeight * s) / 2;
+        const y = clamp(distance * el.offsetHeight * 0.15, 110 - halfSpace, halfSpace - 40);
+        const rotation = clamp(distance * 1.5, -6, 6);
+        el.style.transform = `translate3d(${currentX.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rotation.toFixed(2)}deg) scale(${s.toFixed(3)})`;
       });
+      cardsBox.style.setProperty("--structures-progress", String(clamp((startX - currentX) / moveX, 0, 1)));
 
       if (Math.abs(currentX - targetX) > 0.2) {
         raf = requestAnimationFrame(render);
@@ -351,6 +250,7 @@ function useStructuresCarousel(
     };
 
     const requestRender = () => {
+      if (!window.matchMedia("(min-width: 992px)").matches) return;
       updateTargetFromScroll();
       if (!ticking) {
         ticking = true;
@@ -358,92 +258,91 @@ function useStructuresCarousel(
       }
     };
 
-    if (!measure()) return;
-    requestRender();
+    if (measure()) {
+      updateTargetFromScroll();
+      currentX = targetX;
+      requestRender();
+    }
 
     const onScroll = () => requestRender();
     const onResize = () => {
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        measure();
-        requestRender();
+        if (measure()) {
+          updateTargetFromScroll();
+          currentX = targetX;
+          requestRender();
+        } else {
+          stage.style.height = "";
+        }
       }, 200);
     };
 
+    const observer = new ResizeObserver(onResize);
+    items.forEach((item) => observer.observe(item));
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      observer.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
       if (raf) cancelAnimationFrame(raf);
       items.forEach((el) => {
         el.style.transform = "";
       });
+      stage.style.height = "";
     };
-  }, [wrapperRef, trackRef, boxRef, enabled]);
+  }, [stageRef, trackRef, boxRef, enabled]);
 }
 
 export function HomeStructures() {
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
-
-  useStructuresCarousel(wrapperRef, trackRef, boxRef, ready && !reduceMotion);
+  useStructuresCarousel(stageRef, trackRef, boxRef, !reduceMotion);
 
   return (
-    <section id="structures" className="relative z-[2] bg-[var(--black)] text-white">
-      <div ref={wrapperRef} className="structures-wrapper py-[8em] lg:py-[13em]">
+    <section id="structures" data-header-theme="light" className="home-light-section relative z-[2]">
+      <div className="structures-wrapper py-[8em] lg:py-[13em]">
         <div className={cn(FULL_BLEED, "flex flex-col gap-10 min-[992px]:flex-row min-[992px]:items-end min-[992px]:justify-between min-[992px]:gap-16")}>
-          <h2 className="structures-heading text-[clamp(3.5rem,8vw,7.2rem)] font-normal leading-none tracking-[-0.02em]">
-            Βασικές δομές
-            <br />
-            και υπηρεσίες
-          </h2>
+          <h2 data-home-reveal="heading" className="structures-heading text-[clamp(3.5rem,8vw,7.2rem)] font-normal leading-none tracking-[-0.02em]"><T>{"Βασικές δομές"}</T><br /><T>{"και υπηρεσίες"}</T></h2>
           <div className="flex w-full max-w-[36rem] flex-col gap-6 min-[992px]:pb-1">
-            <p className="text-[clamp(1.35rem,1.85vw,1.75rem)] font-medium leading-[1.3] tracking-[-0.01em] text-white">
-              Στο Ναυτικό Νοσοκομείο Κρήτης η φροντίδα συνδυάζει τη στρατιωτική ιατρική με σύγχρονη
-              γνώση και τεχνολογία. Με σεβασμό και σαφή πρωτόκολλα, στεκόμαστε δίπλα σε κάθε
-              δικαιούχο στη Σούδα και την Κρήτη.
-            </p>
-            <div>
-              <CtaLink href="/eligibility" variant="accent" size="lg">
-                Δικαιούχοι
-              </CtaLink>
+            <p data-home-reveal="copy" data-reveal-delay="100" className="text-[clamp(1.35rem,1.85vw,1.75rem)] font-medium leading-[1.3] tracking-[-0.01em]"><T>{"Στο Ναυτικό Νοσοκομείο Κρήτης η φροντίδα συνδυάζει τη στρατιωτική ιατρική με σύγχρονη γνώση και τεχνολογία. Με σεβασμό και σαφή πρωτόκολλα, στεκόμαστε δίπλα σε κάθε δικαιούχο στη Σούδα και την Κρήτη."}</T></p>
+            <div data-home-reveal="action" data-reveal-delay="180">
+              <CtaLink href="/eligibility" variant="accent" size="lg" className="border border-[var(--blue)]/15 focus-visible:outline-[var(--blue)]"><T>{"Δικαιούχοι"}</T></CtaLink>
             </div>
           </div>
         </div>
 
         {/* Desktop sticky horizontal carousel */}
-        <div
-          ref={boxRef}
-          className="structures-cms mt-[3em] hidden min-[992px]:mt-[5em] min-[992px]:flex min-[992px]:h-screen min-[992px]:min-h-screen min-[992px]:items-center min-[992px]:overflow-hidden"
-        >
-          <div className="structures-collection h-full w-full overflow-visible pl-[clamp(4rem,6vw,12rem)]">
-            <div ref={trackRef} className="structures-list relative flex h-full w-max items-center gap-[clamp(2.5rem,4vw,4.5rem)]">
-              {STRUCTURES.map((item) => (
-                <div
-                  key={item.href}
-                  className="structure-item w-[clamp(22rem,30vw,36rem)] shrink-0 origin-left will-change-transform"
-                >
-                  <StructureCard item={item} />
-                </div>
-              ))}
+        <div ref={stageRef} className="structures-stage mt-[5em] hidden min-[992px]:block">
+          <div
+            ref={boxRef}
+            className="structures-cms flex h-screen min-h-screen items-center overflow-hidden"
+          >
+            <div className="structures-collection h-full w-full overflow-visible">
+              <div ref={trackRef} className="structures-list relative flex h-full w-max items-center gap-[clamp(2.5rem,5.5vw,6rem)]">
+                {STRUCTURES.map((item) => (
+                  <div
+                    key={item.href}
+                    className="structure-item w-[clamp(20rem,26vw,30rem)] shrink-0 origin-center will-change-transform"
+                  >
+                    <StructureCard item={item} />
+                  </div>
+                ))}
+              </div>
             </div>
+            <div className="structures-progress" aria-hidden="true"><span /></div>
           </div>
         </div>
 
         {/* Mobile / tablet stack */}
         <div className={`${FULL_BLEED} mt-12 grid gap-5 sm:grid-cols-2 min-[992px]:hidden`}>
           {STRUCTURES.map((item) => (
-            <div key={`m-${item.href}`} className="min-h-[30rem]">
+            <div key={`m-${item.href}`} className="min-h-[30rem]" data-home-reveal="card">
               <StructureCard item={item} />
             </div>
           ))}

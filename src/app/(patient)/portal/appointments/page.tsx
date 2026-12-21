@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { requireAccount } from "@/lib/auth/session";
+import { dashboardAppointments } from "@/lib/queries/dashboard";
+import { DashboardHeading } from "@/components/dashboard/shell";
+import { AppointmentList } from "@/components/dashboard/appointment-list";
 
-export const metadata: Metadata = {
-  title: "Ραντεβού",
-};
-
-export default function AppointmentsPage() {
-  return (
-    <div className="glass rounded-[1.75rem] p-8">
-      <h1 className="text-4xl">Ραντεβού</h1>
-      <p className="mt-3 max-w-prose text-[var(--muted)]">
-        Όταν συνδεθεί η βάση, εδώ εμφανίζονται τα αιτήματα σε εκκρεμότητα και τα επιβεβαιωμένα ραντεβού.
-      </p>
-    </div>
-  );
+export default async function AppointmentsPage() {
+  await requireAccount(["patient"]);
+  const rows = await dashboardAppointments();
+  return <><DashboardHeading label="Πρόγραμμα επισκέψεων" title="Τα ραντεβού μου">Η πορεία των αιτημάτων σας και οι επιβεβαιωμένες επισκέψεις.</DashboardHeading><AppointmentList appointments={rows.filter(a=>a.status!=="completed")} /></>;
 }

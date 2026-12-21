@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLocale } from "@/components/i18n/locale-provider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,19 +25,23 @@ const SELECTOR = [
  * (yPercent 100 → 0, opacity 0 → 1, power4.out, top 80%).
  */
 export function HistoryLetters() {
+  const locale = useLocale();
+  const previousLocale = useRef(locale);
   useEffect(() => {
+    const languageChanged = previousLocale.current !== locale;
+    previousLocale.current = locale;
     const root = document.querySelector(".history-page");
     if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const originals = new Map<HTMLElement, string>();
+    const originals = new Map<HTMLElement, Node[]>();
     let ctx: gsap.Context | null = null;
     let cancelled = false;
 
     const split = (el: HTMLElement) => {
       const text = el.textContent ?? "";
       if (!text.trim()) return [];
-      originals.set(el, text);
+      originals.set(el, Array.from(el.childNodes));
       el.setAttribute("role", "text");
       el.replaceChildren();
 
@@ -66,7 +71,7 @@ export function HistoryLetters() {
         const span = document.createElement("span");
         span.className = "hist-char";
         span.textContent = ch;
-        word.appendChild(span);
+        word!.appendChild(span);
         chars.push(span);
       }
 
@@ -109,6 +114,11 @@ export function HistoryLetters() {
         for (const el of nodes) {
           const chars = split(el);
           if (!chars.length) continue;
+          // Already visible text should crossfade without replaying its entrance.
+          if (languageChanged && el.getBoundingClientRect().top < window.innerHeight * 0.8) {
+            gsap.set(chars, { yPercent: 0, opacity: 1 });
+            continue;
+          }
           gsap.fromTo(
             chars,
             { yPercent: 100, opacity: 0 },
@@ -128,15 +138,21 @@ export function HistoryLetters() {
 
     void document.fonts?.ready.then(run);
 
-    return () => {
+    const restore = () => {
       cancelled = true;
       ctx?.revert();
-      for (const [el, text] of originals) {
-        el.textContent = text;
+      for (const [el, nodes] of originals) {
+        el.replaceChildren(...nodes);
         el.removeAttribute("role");
       }
+      originals.clear();
     };
-  }, []);
+    window.addEventListener("nnk:before-locale-change", restore);
+    return () => {
+      window.removeEventListener("nnk:before-locale-change", restore);
+      restore();
+    };
+  }, [locale]);
 
   return null;
 }

@@ -1,0 +1,194 @@
+{
+  "01-welcoming-doctor": {
+    "width": 187,
+    "height": 340,
+    "bounds": [
+      12,
+      12,
+      175,
+      328
+    ],
+    "sourceBox": [
+      0,
+      0,
+      362,
+      362
+    ]
+  },
+  "02-nurse-tablet": {
+    "width": 125,
+    "height": 328,
+    "bounds": [
+      12,
+      12,
+      113,
+      316
+    ],
+    "sourceBox": [
+      362,
+      0,
+      724,
+      362
+    ]
+  },
+  "03-senior-clinician": {
+    "width": 173,
+    "height": 342,
+    "bounds": [
+      12,
+      12,
+      161,
+      330
+    ],
+    "sourceBox": [
+      724,
+      0,
+      1086,
+      362
+    ]
+  },
+  "04-listening-clinician": {
+    "width": 118,
+    "height": 341,
+    "bounds": [
+      12,
+      12,
+      106,
+      329
+    ],
+    "sourceBox": [
+      1086,
+      0,
+      1448,
+      362
+    ]
+  },
+  "05-emergency-clinician": {
+    "width": 136,
+    "height": 338,
+    "bounds": [
+      12,
+      12,
+      124,
+      326
+    ],
+    "sourceBox": [
+      0,
+      362,
+      362,
+      724
+    ]
+  },
+  "06-research-clinician": {
+    "width": 144,
+    "height": 342,
+    "bounds": [
+      12,
+      12,
+      132,
+      330
+    ],
+    "sourceBox": [
+      362,
+      362,
+      724,
+      724
+    ]
+  },
+  "07-response-trolley": {
+    "width": 217,
+    "height": 310,
+    "bounds": [
+      12,
+      12,
+      205,
+      298
+    ],
+    "sourceBox": [
+      724,
+      362,
+      1086,
+      724
+    ]
+  },
+  "08-ultrasound": {
+    "width": 179,
+    "height": 332,
+    "bounds": [
+      12,
+      12,
+      167,
+      320
+    ],
+    "sourceBox": [
+      1086,
+      362,
+      1448,
+      724
+    ]
+  },
+  "09-iv-stand": {
+    "width": 148,
+    "height": 336,
+    "bounds": [
+      12,
+      12,
+      136,
+      324
+    ],
+    "sourceBox": [
+      0,
+      724,
+      362,
+      1086
+    ]
+  },
+  "10-stretcher": {
+    "width": 348,
+    "height": 273,
+    "bounds": [
+      12,
+      12,
+      336,
+      261
+    ],
+    "sourceBox": [
+      362,
+      724,
+      724,
+      1086
+    ]
+  },
+  "11-supply-trolley": {
+    "width": 219,
+    "height": 263,
+    "bounds": [
+      12,
+      12,
+      207,
+      251
+    ],
+    "sourceBox": [
+      724,
+      724,
+      1086,
+      1086
+    ]
+  },
+  "12-sanitiser": {
+    "width": 127,
+    "height": 325,
+    "bounds": [
+      12,
+      12,
+      115,
+      313
+    ],
+    "sourceBox": [
+      1086,
+      724,
+      1448,
+      1086
+    ]
+  }
+}

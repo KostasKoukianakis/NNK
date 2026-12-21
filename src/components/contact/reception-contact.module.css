@@ -1,0 +1,144 @@
+.reception { --reception-ink: #b4edff; }
+.scene { position: relative; height: calc(100dvh - var(--contact-header-height, 96px)); overflow: clip; }
+.viewpoint { position: absolute; inset: 0; transform-origin: 50% 46%; }
+.camera { position: absolute; inset: 0; transform-origin: 0 0; }
+.wallLayer { position: absolute; inset: 0; z-index: 0; }
+.architecture, .glass { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.architecture { z-index: 0; }
+.glass { z-index: 2; }
+.heading { position: absolute; z-index: 1; top: 18%; left: 18%; width: 24%; padding: .45rem 1rem; color: #cbe8f5c9; text-shadow: 0 1px 0 #b4edff26, 0 -1px 0 #002566b3; }
+.heading > span { display: block; font-family: var(--font-mono), monospace; font-size: clamp(.5rem, .65vw, .6875rem); line-height: 1.35; color: #b4edffa6; }
+.heading h1 { margin: .3rem 0 0; font-size: clamp(1.5rem, 2vw, 2.1rem); font-weight: 400; line-height: 1.05; letter-spacing: -.035em; }
+.counter { position: absolute; z-index: 3; left: 0; bottom: -1px; width: 100%; height: 26%; pointer-events: none; }
+.terminals { position: absolute; z-index: 4; bottom: 20%; left: 7%; right: 7%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+.reception .formStation, .reception .faqStation { position: relative; right: auto; width: 100%; max-width: none; margin: 0; order: initial; }
+.reception .faqStation { z-index: 3; }
+.reception [data-contact-terminal] > :global([class*="computerNeck"]) { height: 28px; }
+.reception .faqStation :global([class*="computerBezel"]) { font-size: .625rem; }
+.reception .faqStation :global([class*="zoomButton"]) { font-size: .8125rem; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="computerBezel"]) > span { font-size: 9px; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="zoomButton"]) { font-size: 14px; white-space: nowrap; padding: .5rem .65rem; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="computerBezel"]) { min-height: 48px; }
+.reception .faqStation [data-focused="false"] :global([class*="formInvitation"]) h2 { font-size: 20px; }
+.reception [data-focused="true"] :global([class*="zoomButton"]) { font-size: .9375rem; }
+.reception [data-focused="false"] :global([class*="computerScreen"]) { padding: 1.25rem; }
+.reception .faqStation [data-focused="false"] :global([class*="computerScreen"]) { padding: .875rem; }
+.reception .faqStation [data-focused="false"] :global([class*="computerScreen"]) { container-type: size; container-name: reception-faq; }
+.reception [data-focused="false"] :global([class*="computerScreen"])::after { height: 1rem; }
+.reception [data-focused="false"] :global([class*="computerChin"]) { position: relative; height: 18px; }
+.monitorSticker { position: absolute; z-index: 5; top: 0; right: 24px; width: max-content; padding: 10px 10px 12px; color: #344760; background: linear-gradient(175deg, #e0d8a9 0, #e8e0b7 10px, #f7f0cc 13px, #eee3b6 100%); border-radius: 0 0 3px 1px; font-size: 12px; line-height: 1.4; transform: rotate(-4deg); transform-origin: 50% 8px; box-shadow: 1px 4px 5px #001d5147, inset 0 1px 0 #fffae7a6; }
+.monitorSticker::after { content: ""; position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; background: linear-gradient(135deg, #d6c990 48%, #fff8dc 51%); border-radius: 1px 0 3px 0; pointer-events: none; }
+.monitorSticker p { margin: 0 0 5px; font-size: 11px; font-weight: 600; }
+.monitorSticker a { display: block; width: fit-content; white-space: nowrap; }
+.monitorSticker a:hover { color: #102f60; text-decoration: underline; text-underline-offset: 3px; }
+.monitorSticker a:focus-visible { outline: 2px solid #344760; outline-offset: 3px; }
+.reception [data-focused="true"] .monitorSticker { display: none; }
+.faqContent { padding: 0; }
+.faqContent :global(.contact-faq-trigger) { cursor: pointer; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+.faqContent :global(.contact-faq-q) { padding-left: 8px; }
+.faqContent :global(.contact-faq-trigger):hover, .faqContent :global(.contact-faq-trigger):focus-visible { opacity: 1; color: #fff; background: #b4edff1f; box-shadow: inset 3px 0 0 #b4edff; }
+.faqContent :global(.contact-faq-trigger):hover :global(.contact-faq-icon), .faqContent :global(.contact-faq-trigger):focus-visible :global(.contact-faq-icon) { color: #0345a6; background: #d8efff; border-color: #d8efff; }
+.faqContent :global(.contact-faq-inner) { display: block; padding: 0; }
+.faqContent :global(.contact-faq-heading) { position: static; margin-bottom: 2rem; }
+.faqContent :global(.contact-faq-h2) { font-size: clamp(2rem, 4vw, 3.5rem); }
+.faqContent :global(.contact-faq-lead) { max-width: 66ch; }
+.faqContent :global(.contact-faq-more) { margin-top: 2rem; }
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-heading),
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-more),
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-panel),
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-item:nth-child(n + 4)) { display: none; }
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-trigger) { min-height: 38px; gap: .75rem; padding: .45rem 0; }
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-q) { font-size: 13px; line-height: 1.3; }
+.faqStation [data-focused="false"] .faqContent :global(.contact-faq-icon) { width: 24px; height: 24px; min-width: 24px; }
+@container reception-faq (min-height: 240px) {
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-item:nth-child(-n + 4)) { display: block; }
+}
+@container reception-faq (min-height: 280px) {
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-item:nth-child(-n + 5)) { display: block; }
+}
+@container reception-faq (min-height: 320px) {
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-item:nth-child(-n + 6)) { display: block; }
+}
+.faqStation [data-focused="true"] .faqContent { max-width: 1120px; margin-inline: auto; padding: 1rem 2rem 3rem; }
+.reception[data-form-active="true"] .scene { overflow: visible; }
+.reception[data-form-focused="true"] .terminals { z-index: 10; transform: none; }
+.reception[data-form-focused="true"] [data-contact-terminal]:has([data-focused="true"]) { z-index: 10; }
+@media (min-width: 801px) and (max-height: 800px) {
+  .reception [data-focused="false"] :global([class*="computerScreen"]) { padding: 12px; }
+  .heading { top: 13%; padding: .3rem 1rem; }
+  .heading h1 { margin-top: .2rem; font-size: clamp(1.125rem, 1.8vw, 1.8rem); }
+  .terminals { left: 11%; right: 11%; gap: 4vw; }
+  .reception .formStation [data-focused="false"] :global([class*="formInvitation"]) h2 { font-size: 20px; }
+  .reception .formStation [data-focused="false"] :global(.contact-purpose) { gap: 8px; }
+  .reception .formStation [data-focused="false"] :global(.contact-title-form) { font-size: 13px; }
+  .reception .formStation [data-focused="false"] :global(.contact-chip) { min-height: 36px; font-size: 12px; padding: 5px; }
+}
+@media (min-width: 801px) and (max-height: 680px) {
+  .terminals { left: 17%; right: 17%; gap: 3vw; }
+  .heading { padding-inline: .8rem; }
+  .heading > span { font-size: .5rem; }
+  .heading h1 { font-size: 1.4rem; }
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .terminals { left: 4%; right: 5%; gap: 3rem; }
+  .reception [data-focused="false"] :global(.contact-checkbox-group) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .reception [data-focused="false"] :global([class*="computerBezel"]) { min-height: 48px; }
+  .reception [data-focused="false"] :global([class*="zoomButton"]) { font-size: .75rem; padding: .5rem; }
+  .reception [data-focused="false"] :global([class*="computerBezel"]) > span { font-size: .5rem; }
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-q) { font-size: .75rem; }
+}
+@media (min-width: 801px) and (max-width: 1100px) and (max-height: 800px) {
+  .terminals { left: 9%; right: 10%; }
+}
+@media (min-width: 801px) and (max-width: 1100px) and (max-height: 680px) {
+  .terminals { left: 14%; right: 15%; }
+}
+@media (min-width: 801px) and (max-height: 680px) {
+  .reception [data-focused="false"] :global([class*="computerBezel"]) { min-height: 44px; }
+  .reception [data-focused="false"] :global([class*="computerBezel"]) > span { font-size: 9px; }
+  .reception [data-focused="false"] :global([class*="zoomButton"]) { min-height: 32px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .reception [data-focused="false"] :global([class*="computerScreen"]) { padding: 12px; }
+  .reception [data-focused="false"] :global([class*="formInvitation"]) h2 { font-size: 20px; }
+  .reception [data-focused="false"] :global(.contact-purpose) { gap: 8px; }
+  .reception [data-focused="false"] :global(.contact-title-form) { font-size: 13px; }
+  .reception [data-focused="false"] :global(.contact-chip) { min-height: 36px; font-size: 12px; padding: 5px; }
+  .reception .formStation [data-focused="false"] :global([class*="formInvitation"]) { margin-bottom: 4px; }
+  .reception .formStation [data-focused="false"] :global([class*="formInvitation"]) h2 { margin-bottom: 4px; font-size: 18px; }
+  .reception .formStation [data-focused="false"] :global(.contact-purpose) { gap: 4px; }
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-trigger) { min-height: 36px; padding: 6px 0; }
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-q) { font-size: 12px; }
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-item:nth-child(n + 3)) { display: none; }
+}
+@media (max-width: 800px) {
+  .scene { height: auto; }
+  .viewpoint { position: relative; }
+  .camera { position: relative; padding: 2rem 1.25rem 1rem; }
+  .wallLayer { position: relative; inset: auto; margin-bottom: 2rem; }
+  .wallLayer .architecture { top: -150px; }
+  .heading { position: relative; top: auto; left: auto; width: 100%; margin: 0; padding: 1rem 1.25rem; }
+  .heading > span { font-size: .625rem; }
+  .heading h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
+  .architecture, .glass { height: 900px; opacity: .55; }
+  .glass { top: 3rem; }
+  .counter { top: 425px; bottom: auto; height: 220px; opacity: .8; }
+  .terminals { position: relative; bottom: auto; left: auto; right: auto; display: flex; flex-direction: column; gap: 5rem; transform: none; }
+  .reception .faqStation > :global([class*="computerAnchor"]) { transform: none; }
+  .reception [data-focused="false"] :global([class*="computerScreen"]) { padding: 1rem .875rem; }
+  .reception [data-focused="true"] :global([class*="zoomButton"]) { font-size: .75rem; white-space: nowrap; }
+  .faqStation [data-focused="false"] .faqContent :global(.contact-faq-q) { font-size: .9375rem; }
+  .faqStation [data-focused="true"] .faqContent { padding: .5rem 0 2rem; }
+}
+.reception [data-monitor-projection] [data-focused="false"] { padding: 3px 3px 0; border-radius: 3px; box-shadow: none; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="computerScreen"]) { border: 0; border-radius: 1px; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="computerChin"]) { height: 7px; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="terminalToolbar"]) { margin-bottom: 1rem; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="zoomButton"]) { width: auto; min-height: 28px; padding: 0; gap: .45rem; border-radius: 0; font-family: inherit; font-size: clamp(12px, 1.05vw, 16px); font-weight: 400; color: #d8efff; background: transparent; box-shadow: none; }
+.reception [data-monitor-projection] [data-focused="false"] :global([class*="zoomButton"]):hover { color: #fff; background: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 801px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .reception:not([data-look-paused="true"]) .viewpoint { transform: perspective(1180px) translate3d(var(--look-x, 0px), var(--look-y, 0px), 0) rotateX(var(--look-pitch, 0deg)) rotateY(var(--look-yaw, 0deg)) scale(calc(1 + var(--look-depth, 1) * .09)); transform-style: preserve-3d; }
+  .reception:not([data-look-paused="true"]) .camera { transform-style: preserve-3d; }
+  .reception:not([data-look-paused="true"]) .wallLayer { transform: translateZ(calc(var(--look-depth, 1) * -34px)); }
+  .reception:not([data-look-paused="true"]) .glass { transform: translateZ(calc(var(--look-depth, 1) * 12px)); }
+  .reception:not([data-look-paused="true"]) .counter { transform: translateZ(calc(var(--look-depth, 1) * 24px)); }
+  .reception:not([data-look-paused="true"]) .terminals { transform: translateZ(calc(var(--look-depth, 1) * 32px)); }
+}

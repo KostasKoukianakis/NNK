@@ -1,4 +1,7 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
+
 
 import { UserRound } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -40,7 +43,7 @@ function NodeCard({
     >
       {showPhoto ? (
         node.image ? (
-          <img
+          <Localized as="img"
             src={node.image}
             alt=""
             className={cn(
@@ -67,7 +70,7 @@ function NodeCard({
           active ? "text-white" : "text-[#1d4f91]",
         )}
       >
-        {node.title}
+        <T>{node.title}</T>
       </span>
       {node.subtitle ? (
         <span
@@ -77,7 +80,7 @@ function NodeCard({
             active ? "text-white/85" : "text-[#3c4d63]",
           )}
         >
-          {node.subtitle}
+          <T>{node.subtitle}</T>
         </span>
       ) : (
         <span className="block h-3" />
@@ -169,14 +172,14 @@ export function OrgTree({
 
   return (
     <div ref={frameRef} className="org-chart w-full overflow-x-clip">
-      <div
+      <Localized as="div"
         ref={treeRef}
         className="mx-auto w-max"
         style={{ zoom }}
         aria-label="Οργανόγραμμα Ναυτικού Νοσοκομείου Κρήτης"
       >
         <Branch node={root} activeId={activeId} path={path} compact={compact} onSelect={onSelect} />
-      </div>
+      </Localized>
     </div>
   );
 }

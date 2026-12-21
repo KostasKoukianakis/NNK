@@ -1,0 +1,205 @@
+.hospital-page {
+  --hospital-paper: var(--hospital-surface);
+  --hospital-pad: clamp(15px, 1.05vw, 24px);
+  --hospital-display: clamp(4.5rem, 11.11vw, 12rem);
+  background: var(--hospital-paper);
+  color: var(--blue);
+  overflow-x: clip;
+}
+
+.hospital-page section[id], .hospital-page article[id], .hospital-page li[id] { scroll-margin-top: 8rem; }
+.hospital-page a:focus-visible, .hospital-page button:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
+.hospital-hero { padding-top: clamp(11rem, 21.67vw, 23rem); background: var(--hospital-surface); }
+.hospital-hero-title, .hospital-hero-title-on-image, .hospital-mission-title, .hospital-team-title {
+  font-size: var(--hospital-display);
+  line-height: 0.94;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.hospital-hero-title { padding: 0 var(--hospital-pad) 0.04em; text-align: right; }
+.hospital-hero-media { position: relative; height: 72.5vw; min-height: 48rem; margin-top: 15px; background: var(--blue); }
+.hospital-person-button:focus-visible .hospital-photo-original { opacity: 1; }
+.hospital-hero-media > .hospital-editorial-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, rgba(1, 38, 107, 0.5)); }
+.hospital-hero-copy { position: absolute; inset: 0; padding: 10.4vw var(--hospital-pad) 0; color: var(--hospital-paper); pointer-events: none; }
+.hospital-hero-title-on-image { max-width: 100%; }
+.hospital-hero-lead { position: absolute; right: 8.3%; bottom: 9.2vw; width: 33%; max-width: 34rem; font-size: clamp(1.5rem, 2.08vw, 2.3rem); line-height: 1.1; letter-spacing: -0.025em; margin: 0; }
+.hospital-stairs { position: absolute; bottom: -1px; left: 0; width: 100%; pointer-events: none; }
+.hospital-stairs span { display: block; height: 9.72vw; max-height: 10.5rem; background: var(--hospital-paper); }
+.hospital-stairs span:nth-child(1) { width: 12.7%; }
+.hospital-stairs span:nth-child(2) { width: 23.4%; }
+.hospital-stairs span:nth-child(3) { width: 34%; }
+.hospital-mission { position: relative; padding: 0 var(--hospital-pad); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.04167vw; }
+.hospital-mission > .hospital-section-rule { position: absolute; inset: 0 var(--hospital-pad) auto; }
+.hospital-section-rule { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--blue); padding-top: 18px; grid-column: 1 / -1; }
+.hospital-kicker { font-family: var(--font-mono), monospace; font-size: clamp(11px, 0.84vw, 14px); text-transform: uppercase; letter-spacing: 0; line-height: 1.35; font-weight: 400; margin: 0; }
+.hospital-mono { font-family: var(--font-mono), monospace; font-size: clamp(13px, 0.98vw, 17px); font-weight: 400; line-height: 1.4; letter-spacing: -0.04em; }
+.hospital-mission-intro { grid-column: 5 / span 3; margin: 0; padding: 5.4167vw 0 3.4722vw 3.1944vw; border-left: 1px solid var(--blue); }
+.hospital-mission-title { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.04167vw; margin: 3.125vw 0 0; font-size: clamp(4rem, 10.7vw, 11.75rem); }
+.hospital-mission-title > span:first-child { grid-column: 1 / span 4; }
+.hospital-mission-title > span:nth-child(2) { grid-column: 5 / -1; padding-left: 3.1944vw; }
+.hospital-mission-follow { grid-column: 5 / span 3; border-left: 1px solid var(--blue); padding: 9.8611vw 0 3.4722vw 3.1944vw; margin-top: 1.7361vw; }
+.hospital-mission-follow p { margin: 0 0 1.25em; }
+.hospital-text-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 0.35em; line-height: 1.35; }
+.hospital-text-link svg { flex-shrink: 0; transition: transform 200ms ease; }
+.hospital-text-link:hover svg { transform: translate(2px, -2px); }
+.hospital-infrastructure { padding: clamp(48px, 6vw, 96px) var(--hospital-pad); }
+.hospital-infrastructure h2 { font-size: clamp(40px, 4vw, 64px); font-weight: 400; letter-spacing: -.035em; }
+.hospital-infrastructure ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; margin-top: 40px; }
+.hospital-infrastructure li { border-top: 1px solid rgb(4 74 179 / .25); padding-top: 22px; }
+.hospital-infrastructure li > span { font-size: 14px; opacity: .6; }
+.hospital-infrastructure h3 { font-size: 26px; line-height: 1.2; font-weight: 400; margin-top: 28px; }
+.hospital-infrastructure p { font-size: 18px; line-height: 1.6; margin-top: 16px; }
+.hospital-page .hospital-infrastructure > a { margin-top: 32px; color: #fff; }
+
+@media (max-width: 1150px) {
+  .hospital-infrastructure ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 35px; }
+}
+
+@media (max-width: 600px) {
+  .hospital-infrastructure ul { grid-template-columns: 1fr; gap: 30px; }
+  .hospital-infrastructure h3 { margin-top: 18px; }
+}
+.hospital-milestones { position: relative; margin: 0 var(--hospital-pad); }
+.hospital-milestone-rules { position: absolute; inset: 64px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; pointer-events: none; }
+.hospital-milestone-rules span { border-left: 1px solid var(--blue); }
+.hospital-timeline { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; column-gap: 1.04167vw; list-style: none; padding: 0 0 9.0278vw; margin: 0; }
+.hospital-milestone { width: 100%; min-width: 0; padding-left: 3.0556vw; }
+.hospital-milestone-left { grid-column: 1 / span 4; }
+.hospital-milestone-right { grid-column: 9 / span 4; padding-left: 0; }
+.hospital-milestone-middle { grid-column: 5 / span 4; }
+.hospital-milestone > * { width: 20.8333vw; max-width: 100%; }
+.hospital-milestone-right > * { margin-left: auto; }
+.hospital-milestone:nth-child(-n+3) { grid-row: 1; }
+.hospital-milestone:nth-child(n+4) { grid-row: 2; }
+.hospital-milestone:nth-child(1) { margin-top: 3.0556vw; }
+.hospital-milestone:nth-child(2) { margin-top: 10vw; }
+.hospital-milestone:nth-child(3) { margin-top: 21.6667vw; }
+.hospital-milestone:nth-child(4) { margin-top: 0; }
+.hospital-milestone:nth-child(5) { margin-top: 11.1111vw; }
+.hospital-milestone:nth-child(6) { margin-top: 23.6111vw; }
+.hospital-milestone-content { position: relative; }
+.hospital-milestone-copy { position: relative; display: flow-root; margin-top: 1rem; }
+.hospital-milestone-media { position: relative; aspect-ratio: 3 / 2; background: #a9bfe8; }
+.hospital-milestone-tall .hospital-milestone-media { aspect-ratio: 260 / 336; }
+.hospital-milestone-figure { position: relative; width: max-content; max-width: 100%; font-size: clamp(4rem, 8.7vw, 9.4rem); font-weight: 400; line-height: 1; letter-spacing: -0.065em; margin: 0.04em 0 0.1em; }
+.hospital-milestone:last-child .hospital-milestone-figure { font-size: clamp(3rem, 5.5vw, 7rem); padding-top: 0.35em; letter-spacing: -0.06em; }
+.hospital-milestone-label { margin: 0; font-family: var(--font-mono), monospace; font-size: clamp(15px, 1.4vw, 24px); font-weight: 400; line-height: 1.1; text-transform: uppercase; }
+.hospital-milestone-body { margin: 0.8em 0 0; font-size: clamp(14px, 1.1vw, 18px); line-height: 1.35; }
+.hospital-archive-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; border: 1px solid color-mix(in srgb, var(--blue) 25%, transparent); background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(4,74,179,.06) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(4,74,179,.06) 23px 24px); }
+.hospital-archive-placeholder span { font-family: var(--font-mono), monospace; font-size: 10px; text-transform: uppercase; }
+.hospital-leadership { background: #fff; padding: 7.2vw var(--hospital-pad) 10.8vw; }
+.hospital-team-title { max-width: 65%; margin-bottom: 3.5vw; }
+.hospital-team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.5rem 15px; }
+.hospital-person { min-width: 0; }
+.hospital-person-button { display: flex; flex-direction: column; width: 100%; text-align: left; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.hospital-person-photo { display: block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--hospital-paper); }
+.hospital-person-photo img { object-position: 50% 40%; }
+.hospital-person-photo .hospital-editorial-image { transition: transform 600ms var(--ease-out-expo); }
+.hospital-person-button:focus-visible .hospital-person-photo .hospital-editorial-image { transform: scale(1.04); }
+@media (hover: hover) and (pointer: fine) {
+  .hospital-person-button:hover .hospital-person-photo .hospital-editorial-image { transform: scale(1.04); }
+}
+.hospital-person-arrow { position: absolute; bottom: 0; right: 0; display: grid; place-items: center; width: clamp(40px, 4.1667vw, 72px); aspect-ratio: 1; border: 1px solid var(--blue); background: #fff; color: var(--blue); transform: scale(0); transform-origin: bottom right; transition: transform 350ms var(--ease-out-expo); pointer-events: none; }
+.hospital-person-arrow svg { width: 45%; height: 45%; transform: scale(0); transition: transform 400ms 80ms var(--ease-out-expo); }
+.hospital-person-button:is(:hover, :focus-visible) .hospital-person-arrow, .hospital-person-button:is(:hover, :focus-visible) .hospital-person-arrow svg { transform: scale(1); }
+.hospital-person-name { font-size: clamp(1.35rem, 1.9vw, 2rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0.7em 0 0.35em; }
+.hospital-person-role, .hospital-person-rank { font-family: var(--font-mono), monospace; font-size: clamp(11px, 0.9vw, 15px); line-height: 1.4; text-transform: uppercase; }
+.hospital-person-rank { margin-top: 0.5em; opacity: 0.7; }
+.hospital-portrait-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle at 50% 44%, #c8d6ec 0 34%, transparent 34%), var(--hospital-paper); }
+.hospital-portrait-placeholder > svg { width: 45%; height: 45%; opacity: 0.5; }
+.hospital-placeholder-code { position: absolute; top: 1rem; left: 1rem; font-family: var(--font-mono), monospace; font-size: 12px; }
+.hospital-placeholder-label { position: absolute; bottom: 1.5rem; left: 1rem; font-family: var(--font-mono), monospace; font-size: 10px; text-transform: uppercase; }
+.hospital-leadership-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; border-top: 1px solid var(--blue); margin-top: 5rem; padding-top: 1.5rem; font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.hospital-leadership-foot p { max-width: 38rem; margin: 0; }
+.hospital-profile { position: fixed; inset: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: 58.3333vw; max-width: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--blue); color: #e8e6e0; overflow-y: auto; overscroll-behavior: contain; }
+.hospital-profile[open] { animation: hospital-panel-in 450ms var(--ease-out-expo) both; }
+.hospital-profile[data-closing="true"] { animation: hospital-panel-out 300ms ease both; }
+.hospital-profile::backdrop { background: rgba(0, 20, 65, .08); }
+body:has(.hospital-profile[open]) { overflow: hidden; }
+.hospital-profile-content { padding: 0 clamp(20px, 2.0833vw, 36px) 3rem; }
+.hospital-profile-toolbar { display: flex; align-items: center; gap: 1rem; height: clamp(64px, 5.56vw, 96px); border-bottom: 1px solid currentColor; font-family: var(--font-mono), monospace; font-size: 12px; }
+.hospital-profile-toolbar button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.hospital-profile-close { margin-left: auto; }
+.hospital-profile-heading { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 2.0833vw; padding: 2.0833vw 0; border-bottom: 1px solid currentColor; }
+.hospital-profile-photo { position: relative; width: 100%; aspect-ratio: 1; }
+.hospital-profile-heading > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
+.hospital-profile h3 { font-size: clamp(1.7rem, 3.3333vw, 4rem); line-height: 1; font-weight: 400; letter-spacing: -0.035em; margin: 0 0 1.5rem; }
+.hospital-profile-rank { font-family: var(--font-mono), monospace; font-size: 12px; margin: .75rem 0 2rem; }
+.hospital-profile-bio { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 2.0833vw; padding-top: 2.0833vw; }
+.hospital-profile-bio > svg { width: 4vw; height: 4vw; }
+#hospital-profile-bio { font-family: var(--font-mono), monospace; font-size: clamp(12px, .9722vw, 16px); line-height: 1.5; text-transform: uppercase; margin: 0; white-space: pre-line; }
+.hospital-profile .hospital-text-link { font-size: 12px; margin-top: auto; }
+.hospital-profile button:focus-visible, .hospital-profile a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@keyframes hospital-panel-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes hospital-panel-out { to { transform: translateX(100%); } }
+
+@media (max-width: 991px) {
+  .hospital-page { --hospital-display: clamp(4rem, 11.5vw, 7rem); }
+  .hospital-hero { padding-top: 11rem; }
+  .hospital-hero-media { min-height: 50rem; }
+  .hospital-hero-copy { padding-top: 5rem; }
+  .hospital-hero-lead { right: 5%; bottom: 8rem; width: 52%; font-size: 1.5rem; }
+  .hospital-stairs span { height: 6rem; }
+  .hospital-mission-intro, .hospital-mission-follow { grid-column: 5 / -1; max-width: 100%; padding: 4rem 2rem; }
+  .hospital-mission-title { font-size: 9.5vw; }
+  .hospital-mission-title span:nth-child(2) { padding-left: 2rem; }
+  .hospital-mono { font-size: 14px; }
+  .hospital-milestone { padding-left: 1rem; }
+  .hospital-milestone > * { width: 100%; }
+  .hospital-profile { width: 78vw; }
+  .hospital-milestone-figure { font-size: 8vw; }
+  .hospital-milestone-label { font-size: 14px; }
+  .hospital-milestone-body { font-size: 13px; }
+  .hospital-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hospital-team-title { max-width: none; margin: 0 0 3rem; }
+  .hospital-leadership-foot { align-items: flex-start; flex-direction: column; }
+  .hospital-person-name { font-size: 1.5rem; }
+  .hospital-person-role, .hospital-person-rank { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .hospital-page { --hospital-pad: 20px; --hospital-display: 11.7vw; }
+  .hospital-hero { padding-top: 10rem; }
+  .hospital-hero-media { min-height: 0; height: 44rem; margin-top: 0.8rem; }
+  .hospital-hero-copy { padding-top: 3.5rem; }
+  .hospital-hero-lead { bottom: 8rem; right: 20px; width: calc(100% - 40px); padding-left: 1.5rem; font-size: 1.4rem; line-height: 1.2; }
+  .hospital-stairs span { height: 2.8rem; }
+  .hospital-mission { display: block; padding-top: 2rem; }
+  .hospital-mission > .hospital-section-rule { position: static; }
+  .hospital-mission-intro { max-width: none; border-left: 1px solid var(--blue); margin: 2rem 0 0 25%; width: 75%; padding: 1rem 0 1rem 1.25rem; }
+  .hospital-mission-title { font-size: 12.5vw; margin: 3rem 0 2rem; }
+  .hospital-mission-title span:nth-child(2) { padding-left: 1rem; }
+  .hospital-mission-follow { margin-left: 25%; padding: 2.5rem 0 3rem 1.25rem; }
+  .hospital-mono { font-size: 12px; letter-spacing: -0.03em; }
+  .hospital-kicker { font-size: 10px; }
+  .hospital-timeline { display: flex; flex-direction: column; gap: 3rem; margin-top: 1.5rem; padding: 0 0 4rem; }
+  .hospital-milestone { width: 82%; padding: 0 0 0 1rem; border-left: 1px solid var(--blue); }
+  .hospital-milestone:nth-child(n) { margin-top: 0; }
+  .hospital-milestone:nth-child(even) { align-self: flex-end; }
+  .hospital-milestone-figure { font-size: 5.5rem; }
+  .hospital-milestone:last-child .hospital-milestone-figure { font-size: 4rem; }
+  .hospital-milestone-label { font-size: 18px; }
+  .hospital-milestone-body { font-size: 15px; }
+  .hospital-milestone-rules { display: none; }
+  .hospital-milestone-tall .hospital-milestone-media { aspect-ratio: 3 / 2; }
+  .hospital-leadership { padding-top: 3rem; padding-bottom: 3rem; }
+  .hospital-team-title { font-size: 16vw; }
+  .hospital-team-grid { gap: 2.5rem 1rem; }
+  .hospital-person-name { font-size: 1.15rem; }
+  .hospital-person-role, .hospital-person-rank { font-size: 10px; }
+  .hospital-person-photo { aspect-ratio: 1; }
+  .hospital-person-arrow { width: 34px; }
+  .hospital-profile { width: 100%; }
+  .hospital-profile-heading { gap: 1rem; padding: 1.5rem 0; }
+  .hospital-profile-bio { grid-template-columns: 12% minmax(0, 1fr); gap: 1rem; padding-top: 1.5rem; }
+  .hospital-profile-bio > svg { width: 28px; height: 28px; }
+  .hospital-placeholder-label { font-size: 8px; bottom: 2.5rem; left: 0.6rem; }
+  .hospital-placeholder-code { font-size: 9px; top: 0.6rem; left: 0.6rem; }
+  .hospital-leadership-foot { margin-top: 3rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hospital-page *, .hospital-profile * { animation: none !important; transition: none !important; }
+  .hospital-person-photo .hospital-editorial-image { transform: none !important; }
+}
+.hospital-presentation { padding: clamp(32px, 6vw, 100px) clamp(24px, 6vw, 100px); background: #eef4fa; color: #153b63; }
+.hospital-presentation video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 24px; background: #153b63; }

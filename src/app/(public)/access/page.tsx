@@ -1,11 +1,18 @@
+import { requirePublishedCmsPage } from "@/lib/cms/client";
+import { localizeMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/content/info-page";
 import { PATIENT_PAGES } from "@/lib/content/patient-pages";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Πρόσβαση",
 };
 
-export default function AccessPage() {
+export default async function AccessPage() {
+  await requirePublishedCmsPage();
   return <InfoPage content={PATIENT_PAGES.access} />;
+}
+
+export async function generateMetadata() {
+  return localizeMetadata(metadata);
 }

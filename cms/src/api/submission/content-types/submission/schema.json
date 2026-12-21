@@ -1,0 +1,68 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_submissions",
+  "info": {
+    "singularName": "submission",
+    "pluralName": "submissions",
+    "displayName": "Form inbox"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "receiptId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "formId": {
+      "type": "string",
+      "required": true
+    },
+    "answers": {
+      "type": "component",
+      "component": "content.answer",
+      "repeatable": true
+    },
+    "payloadHash": {
+      "type": "string",
+      "private": true
+    },
+    "notes": {
+      "type": "text"
+    },
+    "notificationStatus": {
+      "type": "enumeration",
+      "enum": [
+        "disabled",
+        "pending",
+        "sending",
+        "sent",
+        "failed"
+      ],
+      "default": "disabled"
+    },
+    "notificationAttempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "notifiedAt": {
+      "type": "datetime"
+    },
+    "notificationClaimedAt": {
+      "type": "datetime"
+    },
+    "notificationNextAttemptAt": {
+      "type": "datetime"
+    },
+    "handlingStatus": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "in_progress",
+        "closed"
+      ],
+      "default": "new"
+    }
+  }
+}

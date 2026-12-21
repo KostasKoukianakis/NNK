@@ -1,8 +1,13 @@
 "use client";
+import { CmsMarkdown } from "@/components/cms/markdown";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
 
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+
+import { LocalizedImage as Image } from "@/components/i18n/localized";
+import { LocalizedLink as Link } from "@/components/i18n/localized";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link2 } from "lucide-react";
 import {
   formatAnnouncementDate,
@@ -14,11 +19,11 @@ import {
 
 function renderParts(parts: RichPart[]) {
   return parts.map((part, index) => {
-    if (typeof part === "string") return <span key={index}>{part}</span>;
-    if ("bold" in part) return <strong key={index}>{part.bold}</strong>;
+    if (typeof part === "string") return <span key={index}><T>{part}</T></span>;
+    if ("bold" in part) return <strong key={index}><T>{part.bold}</T></strong>;
     return (
       <Link key={index} href={part.href} className="article-rich-link">
-        {part.link}
+        <T>{part.link}</T>
       </Link>
     );
   });
@@ -28,8 +33,8 @@ function renderListItem(item: AnnouncementListItem) {
   if (typeof item === "string") return item;
   return (
     <>
-      <strong>{item.label}</strong>
-      {item.text}
+      <strong><T>{item.label}</T></strong>
+      <T>{item.text}</T>
     </>
   );
 }
@@ -65,14 +70,14 @@ function ArticleBlocks({ blocks }: { blocks: AnnouncementBlock[] }) {
         if (block.type === "h2") {
           return (
             <h2 key={index} className="article-rich-h2">
-              {block.text}
+              <T>{block.text}</T>
             </h2>
           );
         }
         if (block.type === "h3") {
           return (
             <h3 key={index} className="article-rich-h3">
-              {block.text}
+              <T>{block.text}</T>
             </h3>
           );
         }
@@ -82,7 +87,7 @@ function ArticleBlocks({ blocks }: { blocks: AnnouncementBlock[] }) {
         if (block.type === "quote") {
           return (
             <blockquote key={index} className="article-rich-quote">
-              {block.parts ? renderParts(block.parts) : block.text}
+              <T>{block.parts ? renderParts(block.parts) : block.text}</T>
             </blockquote>
           );
         }
@@ -100,7 +105,7 @@ function ArticleBlocks({ blocks }: { blocks: AnnouncementBlock[] }) {
                 />
               </div>
               <figcaption className="article-rich-figcaption">
-                <em>{block.caption}</em>
+                <em><T>{block.caption}</T></em>
               </figcaption>
             </figure>
           );
@@ -109,14 +114,14 @@ function ArticleBlocks({ blocks }: { blocks: AnnouncementBlock[] }) {
           return (
             <ul key={index} className="article-rich-ul">
               {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}>{renderListItem(item)}</li>
+                <li key={itemIndex}><T>{renderListItem(item)}</T></li>
               ))}
             </ul>
           );
         }
         return (
           <p key={index} className="article-rich-p">
-            {block.parts ? renderParts(block.parts) : block.text}
+            <T>{block.parts ? renderParts(block.parts) : block.text}</T>
           </p>
         );
       })}
@@ -131,13 +136,11 @@ export function AnnouncementArticleView({
   article: AnnouncementArticle;
   nextArticles: AnnouncementArticle[];
 }) {
+  const locale = useLocale();
+  const markdown = locale === "en" ? article.english?.markdown || article.markdown : article.markdown;
   const contentRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [shareUrl, setShareUrl] = useState("");
-
-  useEffect(() => {
-    setShareUrl(window.location.href);
-  }, []);
+  const shareUrl = useSyncExternalStore(() => () => {}, () => window.location.href, () => "");
 
   useEffect(() => {
     const content = contentRef.current;
@@ -181,11 +184,11 @@ export function AnnouncementArticleView({
       {/* Hero heading — Cantor .wrapper_news_blog */}
       <div className="article-hero-head">
         <div className="article-tag-box">
-          <span className="news-tag">{article.category}</span>
-          <span className="news-tag">{formatAnnouncementDate(article.published_at)}</span>
+          <span className="news-tag"><T>{article.category}</T></span>
+          <span className="news-tag"><T>{formatAnnouncementDate(article.published_at)}</T></span>
         </div>
         <div className="article-heading-wrap">
-          <h1 className="article-h1">{article.title}</h1>
+          <h1 className="article-h1"><T>{article.title}</T></h1>
         </div>
       </div>
 
@@ -209,7 +212,7 @@ export function AnnouncementArticleView({
             <aside className="article-next-active">
               <div className="article-sticky">
                 <div className="article-next-box">
-                  <div className="article-whats-next">Τι ακολουθεί</div>
+                  <div className="article-whats-next"><T>{"Τι ακολουθεί"}</T></div>
                   <div className="article-next-list" role="list">
                     {nextArticles.map((next) => (
                       <div key={next.id} className="article-next-item" role="listitem">
@@ -229,12 +232,12 @@ export function AnnouncementArticleView({
                           </div>
                           <div className="article-next-content">
                             <div className="article-next-tags">
-                              <span className="news-tag">{next.category}</span>
+                              <span className="news-tag"><T>{next.category}</T></span>
                               <span className="news-tag">
-                                {formatAnnouncementDate(next.published_at)}
+                                <T>{formatAnnouncementDate(next.published_at)}</T>
                               </span>
                             </div>
-                            <div className="article-next-title">{next.title}</div>
+                            <div className="article-next-title"><T>{next.title}</T></div>
                           </div>
                         </Link>
                       </div>
@@ -243,7 +246,7 @@ export function AnnouncementArticleView({
                 </div>
 
                 <div className="article-current-share">
-                  <div
+                  <Localized as="div"
                     className="article-current"
                     role="progressbar"
                     aria-label="Τρέχον άρθρο (πρόοδος)"
@@ -253,9 +256,9 @@ export function AnnouncementArticleView({
                   >
                     <div className="article-current-tagline">
                       <span className="article-cube-dot" aria-hidden="true" />
-                      <span>Τρέχον άρθρο</span>
+                      <span><T>{"Τρέχον άρθρο"}</T></span>
                     </div>
-                    <div className="article-current-title">{article.title}</div>
+                    <div className="article-current-title"><T>{article.title}</T></div>
                     <div className="article-bar-line">
                       <div
                         className="article-active-line"
@@ -263,14 +266,14 @@ export function AnnouncementArticleView({
                       />
                       <div className="article-backline" />
                     </div>
-                  </div>
+                  </Localized>
 
                   {/* Share under current article — Cantor left rail blue bar */}
                   <div className="article-share">
                     <div className="article-share-row">
-                      <div className="article-share-label">Κοινοποίηση</div>
+                      <div className="article-share-label"><T>{"Κοινοποίηση"}</T></div>
                       <div className="article-share-socials">
-                        <button
+                        <Localized as="button"
                           type="button"
                           className="article-share-btn"
                           aria-label="Αντιγραφή συνδέσμου"
@@ -279,8 +282,8 @@ export function AnnouncementArticleView({
                           }}
                         >
                           <Link2 className="size-[1.1em]" strokeWidth={2} />
-                        </button>
-                        <a
+                        </Localized>
+                        <Localized as="a"
                           className="article-share-btn"
                           href={
                             shareUrl
@@ -292,8 +295,8 @@ export function AnnouncementArticleView({
                           aria-label="Κοινοποίηση στο Facebook"
                         >
                           <IconFacebook className="size-[1.1em]" />
-                        </a>
-                        <a
+                        </Localized>
+                        <Localized as="a"
                           className="article-share-btn"
                           href={
                             shareUrl
@@ -305,8 +308,8 @@ export function AnnouncementArticleView({
                           aria-label="Κοινοποίηση στο LinkedIn"
                         >
                           <IconLinkedin className="size-[1.1em]" />
-                        </a>
-                        <a
+                        </Localized>
+                        <Localized as="a"
                           className="article-share-btn"
                           href={
                             shareUrl
@@ -318,7 +321,7 @@ export function AnnouncementArticleView({
                           aria-label="Κοινοποίηση στο X"
                         >
                           <IconX className="size-[1.1em]" />
-                        </a>
+                        </Localized>
                       </div>
                     </div>
                   </div>
@@ -329,7 +332,7 @@ export function AnnouncementArticleView({
             {/* Main richtext */}
             <div className="article-body-content">
               <div ref={contentRef} className="article-richtext">
-                <ArticleBlocks blocks={article.body} />
+                {markdown !== undefined ? <CmsMarkdown>{markdown}</CmsMarkdown> : <ArticleBlocks blocks={article.body} />}
               </div>
             </div>
           </div>

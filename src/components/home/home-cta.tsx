@@ -1,48 +1,18 @@
 "use client";
+import { LocalizedLink as CmsLink } from "@/components/i18n/localized";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { Text as T } from "@/components/i18n/locale-provider";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "framer-motion";
-import { CtaLink } from "@/components/ui/button";
 import { HOSPITAL } from "@/lib/constants";
+import { formatPhoneHref } from "@/lib/utils";
+import { ContactMessageForm } from "@/components/contact/contact-message-form";
 import { CTA_ECG_PATHS, CTA_ECG_VIEWBOX } from "@/lib/circuit-ecg-path";
+import styles from "./home-cta.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
-
-/** Coral accent on ECG labels — contrasts with blue corridors. */
-const CAPTION_CORAL = "#D45D4F";
-
-const CAPTIONS = [
-  {
-    text: "ΝΑΥΣΤΑΘΜΟΣ ΣΟΥΔΑΣ",
-    x: 200,
-    y: 578,
-    anchor: "start" as const,
-    cls: "cta-cap--1",
-  },
-  {
-    text: `ΓΡΑΜΜΑΤΕΙΑ ${HOSPITAL.phones.secretariat}`,
-    x: 440,
-    y: 486,
-    anchor: "start" as const,
-    cls: "cta-cap--2",
-  },
-  {
-    text: "ΔΕΥ–ΠΑΡ 08:00–14:00",
-    x: 1436,
-    y: 598,
-    anchor: "middle" as const,
-    cls: "cta-cap--3",
-  },
-  {
-    text: `ΕΠΕΙΓΟΝΤΑ ${HOSPITAL.phones.emergency[0]}`,
-    x: 1346,
-    y: 948,
-    anchor: "middle" as const,
-    cls: "cta-cap--4",
-  },
-] as const;
 
 function pathLen(el: SVGPathElement) {
   try {
@@ -53,6 +23,7 @@ function pathLen(el: SVGPathElement) {
 }
 
 export function HomeCta({ eager = false }: { eager?: boolean }) {
+  const uid = useId();
   const rootRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -67,7 +38,6 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
     const pulsePaths = svg
       ? Array.from(svg.querySelectorAll<SVGPathElement>(".cta-pulse-path"))
       : [];
-    const caps = svg ? Array.from(svg.querySelectorAll<SVGTextElement>(".cta-cap")) : [];
 
     const mobileNoDraw =
       typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
@@ -75,15 +45,6 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
 
     const ctx = gsap.context(() => {
       let started = false;
-
-      function showCaptions() {
-        gsap.to(caps, {
-          opacity: 1,
-          duration: 0.28,
-          stagger: 0.04,
-          ease: "power2.out",
-        });
-      }
 
       function startPulseLoops() {
         pulsePaths.forEach((p, i) => {
@@ -107,8 +68,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
           basePaths.forEach((p) => {
             gsap.set(p, { clearProps: "strokeDasharray,strokeDashoffset" });
           });
-          showCaptions();
-          startPulseLoops();
+          if (!reduceMotion) startPulseLoops();
           return;
         }
 
@@ -131,9 +91,6 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
             startPulseLoops();
           },
         });
-
-        /* Coral labels fade in at the same moment the ECG lines start drawing */
-        tl.call(showCaptions, undefined, 0);
 
         basePaths.forEach((p, i) => {
           const len = pathLen(p);
@@ -171,32 +128,41 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
     <section
       id="cta"
       ref={rootRef}
-      className={`cta-box bg-white text-[var(--blue)]${eager ? " cta-box--eager" : ""}`}
+      className={`cta-box ${styles.section}${eager ? " cta-box--eager" : ""}`}
+      aria-labelledby={`${uid}-title`}
+      data-header-theme="light"
     >
-      <div className="wrapper-cta">
-        <div className="flex-cta relative z-[2]">
-          <div className="tagline-cta">
+      <div className={styles.shell}>
+        <div className={styles.intro}>
+          <div className={styles.kicker} data-home-reveal="copy">
             <div className="tag-txt">
               <span className="cube-tag" aria-hidden="true" />
-              <span>ας ξεκινήσουμε</span>
+              <span><T>{"ας ξεκινήσουμε"}</T></span>
             </div>
           </div>
 
-          <div className="heading-cta">
-            <h2 className="cta-h2">
-              Κλείστε ραντεβού
-              <br />
-              με το ΝΝΚ Σούδας
-            </h2>
-            <div className="button-wrap">
-              <CtaLink href="/contact" variant="default" className="cta-btn-blue">
-                Επικοινωνία
-              </CtaLink>
-            </div>
+          <div className={styles.heading}>
+            <h2 id={`${uid}-title`} className={styles.title} data-home-reveal="heading" data-reveal-delay="80"><T>Επικοινωνήστε</T><br /><T>{"με το ΝΝΚ Σούδας"}</T></h2>
           </div>
         </div>
 
-        <div className="cta-lines" aria-hidden="true">
+        <div className={styles.connection}>
+          <section className={styles.formPanel} aria-labelledby={`${uid}-form-title`}>
+            <div className={styles.formHeading}><h3 id={`${uid}-form-title`}><T>Φόρμα επικοινωνίας</T></h3></div>
+            <ContactMessageForm purposeLayout="dropdown" />
+          </section>
+          <div className={styles.afterword}>
+            <p className={styles.lead}><T>{"Ενιαία υγειονομική κάλυψη για τους δικαιούχους στη Σούδα και την Κρήτη. Από τα εξωτερικά ιατρεία έως την υπερβαρική, με σαφή ροή από το ραντεβού έως την περίθαλψη."}</T></p>
+            <address className={styles.contactDetails}>
+              <CmsLink href={`mailto:${HOSPITAL.email}`}>{HOSPITAL.email}</CmsLink>
+              <div><span><T>Γραμματεία</T></span><CmsLink href={formatPhoneHref(HOSPITAL.phones.secretariat)}>{HOSPITAL.phones.secretariat}</CmsLink></div>
+              <div><span><T>Επείγοντα</T></span><CmsLink href={formatPhoneHref(HOSPITAL.phones.emergency[0])}>{HOSPITAL.phones.emergency[0]}</CmsLink></div>
+              <p><T>{HOSPITAL.secretariatHours}</T></p>
+            </address>
+          </div>
+        </div>
+
+        <div className={`cta-lines ${styles.signals}`} aria-hidden="true">
           <svg
             className="cta-lines-svg"
             xmlns="http://www.w3.org/2000/svg"
@@ -206,7 +172,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
           >
             <defs>
               <linearGradient
-                id="ctaPaint0"
+                id={`${uid}-paint0`}
                 x1="3.06343"
                 y1="883"
                 x2="1922"
@@ -218,7 +184,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
                 <stop offset="1" stopColor="#044AB3" stopOpacity="0" />
               </linearGradient>
               <linearGradient
-                id="ctaPaint1"
+                id={`${uid}-paint1`}
                 x1="-16.9366"
                 y1="903"
                 x2="1902"
@@ -230,7 +196,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
                 <stop offset="1" stopColor="#044AB3" stopOpacity="0" />
               </linearGradient>
               <linearGradient
-                id="ctaPaint2"
+                id={`${uid}-paint2`}
                 x1="1917"
                 y1="563.863"
                 x2="4.49983"
@@ -242,7 +208,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
                 <stop offset="1" stopColor="#044AB3" stopOpacity="0" />
               </linearGradient>
               <linearGradient
-                id="ctaPaint3"
+                id={`${uid}-paint3`}
                 x1="1937"
                 y1="583.863"
                 x2="24.4998"
@@ -253,18 +219,18 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
                 <stop offset="0.5" stopColor="#044AB3" />
                 <stop offset="1" stopColor="#044AB3" stopOpacity="0" />
               </linearGradient>
-              <clipPath id="ctaClip0">
+              <clipPath id={`${uid}-clip`}>
                 <rect width="1920" height="1190" />
               </clipPath>
             </defs>
 
-            <g className="cta-base-group" clipPath="url(#ctaClip0)">
+            <g className="cta-base-group" clipPath={`url(#${uid}-clip)`}>
               {CTA_ECG_PATHS.map((d, i) => (
                 <path
                   key={`base-${i}`}
                   className="cta-base"
                   d={d}
-                  stroke={`url(#ctaPaint${i})`}
+                  stroke={`url(#${uid}-paint${i})`}
                   strokeWidth={1}
                   strokeOpacity={i % 2 === 1 ? 0.35 : 1}
                   strokeLinecap="round"
@@ -274,7 +240,7 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
               ))}
             </g>
 
-            <g className="cta-pulse-group" clipPath="url(#ctaClip0)">
+            <g className="cta-pulse-group" clipPath={`url(#${uid}-clip)`}>
               {CTA_ECG_PATHS.map((d, i) => (
                 <path
                   key={`pulse-${i}`}
@@ -291,36 +257,9 @@ export function HomeCta({ eager = false }: { eager?: boolean }) {
               ))}
             </g>
 
-            <g
-              className="cta-captions-svg"
-              pointerEvents="none"
-              fill={CAPTION_CORAL}
-              fontFamily="var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace"
-              fontWeight={700}
-            >
-              {CAPTIONS.map((cap) => (
-                <text
-                  key={cap.cls}
-                  className={`cta-cap ${cap.cls}`}
-                  opacity={0}
-                  letterSpacing="0.08em"
-                  textAnchor={cap.anchor}
-                  x={cap.x}
-                  y={cap.y}
-                >
-                  {cap.text}
-                </text>
-              ))}
-            </g>
           </svg>
         </div>
 
-        <div className="paragraph-last relative z-[2]">
-          <p className="cta-p">
-            Ενιαία υγειονομική κάλυψη για τους δικαιούχους στη Σούδα και την Κρήτη. Από τα
-            εξωτερικά ιατρεία έως την υπερβαρική, με σαφή ροή από το ραντεβού έως την περίθαλψη.
-          </p>
-        </div>
       </div>
     </section>
   );

@@ -1,3 +1,5 @@
+import { CLINIC_PAGES } from "./hospital-services";
+import { applyClinicDirectory } from "./clinic-directory";
 import type { Department, DepartmentWithDoctors, Doctor } from "@/types/database";
 
 const now = "2026-01-01T00:00:00.000Z";
@@ -22,7 +24,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     name: "Τμήμα Καταδυτικής και Υπερβαρικής Ιατρικής",
     slug: "ypervariki",
     sector: "pathology",
-    location_floor: "1ος όροφος",
+    location_floor: "Ισόγειο",
     phone: "28210 82759",
     is_bookable: true,
     sort_order: 2,
@@ -37,7 +39,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "cheirourgiki",
     sector: "surgical",
     location_floor: "2ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82540",
     is_bookable: true,
     sort_order: 3,
     description: "Εξωτερικό χειρουργικό ιατρείο και νοσηλεία. Χειρουργείο με δύο αίθουσες.",
@@ -49,8 +51,8 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     name: "Ορθοπεδική Κλινική",
     slug: "orthopediki",
     sector: "surgical",
-    location_floor: "2ος όροφος",
-    phone: "28210 82628",
+    location_floor: "1ος όροφος",
+    phone: "28210 82760",
     is_bookable: true,
     sort_order: 4,
     description: "Ορθοπεδικό εξωτερικό ιατρείο και κλινική.",
@@ -63,7 +65,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "orl",
     sector: "surgical",
     location_floor: "1ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82780",
     is_bookable: true,
     sort_order: 5,
     description: "Ωτορινολαρυγγολογικό εξωτερικό ιατρείο.",
@@ -76,7 +78,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "ofthalmologiki",
     sector: "surgical",
     location_floor: "1ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82752",
     is_bookable: true,
     sort_order: 6,
     description: "Οφθαλμολογικό εξωτερικό ιατρείο.",
@@ -89,7 +91,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "pathologiki",
     sector: "pathology",
     location_floor: "1ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82754",
     is_bookable: true,
     sort_order: 7,
     description: "Παθολογικό εξωτερικό ιατρείο και νοσηλεία στη μικτή πτέρυγα 54 κλινών.",
@@ -102,7 +104,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "kardiologiki",
     sector: "pathology",
     location_floor: "1ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82751",
     is_bookable: true,
     sort_order: 8,
     description: "Καρδιολογικό εξωτερικό ιατρείο.",
@@ -115,7 +117,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "psychiatriki",
     sector: "pathology",
     location_floor: "1ος όροφος",
-    phone: "28210 82628",
+    phone: "28210 82649",
     is_bookable: true,
     sort_order: 9,
     description: "Ψυχιατρικό ιατρείο, ψυχοθεραπεία και ψυχομετρία κατόπιν ραντεβού.",
@@ -127,8 +129,8 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     name: "Τμήμα Γενικής Οδοντιατρικής",
     slug: "odontiatriko",
     sector: "dental",
-    location_floor: "Ισόγειο",
-    phone: "28210 82628",
+    location_floor: "1ος όροφος",
+    phone: "28210 82536",
     is_bookable: true,
     sort_order: 10,
     description: "Οδοντιατρικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
@@ -149,54 +151,15 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     created_at: now,
   },
   {
-    id: "00000000-0000-4000-8000-000000000012",
-    name: "Ουρολογική Κλινική",
-    slug: "ourologiki",
-    sector: "surgical",
-    location_floor: null,
-    phone: "28210 82628",
-    is_bookable: true,
-    sort_order: 12,
-    description: "Ουρολογικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
-    visiting_notes: null,
-    created_at: now,
-  },
-  {
-    id: "00000000-0000-4000-8000-000000000013",
-    name: "Δερματολογική Κλινική",
-    slug: "dermatologiki",
-    sector: "pathology",
-    location_floor: null,
-    phone: "28210 82628",
-    is_bookable: true,
-    sort_order: 13,
-    description: "Δερματολογικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
-    visiting_notes: null,
-    created_at: now,
-  },
-  {
     id: "00000000-0000-4000-8000-000000000014",
     name: "Πνευμονολογικό ιατρείο",
     slug: "pneumonologiko",
     sector: "pathology",
-    location_floor: null,
-    phone: "28210 82628",
+    location_floor: "1ος όροφος",
+    phone: "28210 82750",
     is_bookable: true,
     sort_order: 14,
     description: "Πνευμονολογικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
-    visiting_notes: null,
-    created_at: now,
-  },
-  {
-    id: "00000000-0000-4000-8000-000000000015",
-    name: "Γαστρεντερολογικό ιατρείο",
-    slug: "gastrenterologiko",
-    sector: "pathology",
-    location_floor: null,
-    phone: "28210 82628",
-    is_bookable: true,
-    sort_order: 15,
-    description: "Γαστρεντερολογικό εξωτερικό ιατρείο κατόπιν ραντεβού.",
     visiting_notes: null,
     created_at: now,
   },
@@ -206,7 +169,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "anaisthisiologiko",
     sector: "surgical",
     location_floor: null,
-    phone: "28210 82538",
+    phone: "28210 82753",
     is_bookable: false,
     sort_order: 16,
     description: "Αναισθησία και ανάνηψη για το χειρουργείο. Δεν κλείνεται ως εξωτερικό ιατρείο.",
@@ -215,7 +178,7 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
   },
   {
     id: "00000000-0000-4000-8000-000000000017",
-    name: "Χειρουργείο και αποστείρωση",
+    name: "Χειρουργείο",
     slug: "cheirourgeio",
     sector: "surgical",
     location_floor: null,
@@ -232,11 +195,11 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     slug: "aktinologiko",
     sector: "laboratory",
     location_floor: null,
-    phone: "28210 82628",
+    phone: "28210 82539",
     is_bookable: false,
     sort_order: 18,
     description:
-      "Ακτινολογικό μηχάνημα, δύο φορητά και υπερηχογράφος. Οι εξετάσεις γίνονται με παραπεμπτικό.",
+      "Υπέρηχοι, ακτινογραφίες και αξονικές τομογραφίες (CT), με παραπεμπτικό.",
     visiting_notes: null,
     created_at: now,
   },
@@ -245,14 +208,81 @@ export const FALLBACK_DEPARTMENTS: Department[] = [
     name: "Βιοπαθολογικό Τμήμα",
     slug: "viopathologiko",
     sector: "laboratory",
-    location_floor: null,
-    phone: "28210 82628",
+    location_floor: "1ος όροφος",
+    phone: "28210 82755",
     is_bookable: false,
     sort_order: 19,
     description: "Εργαστηριακές εξετάσεις με παραπεμπτικό. Τα αποτελέσματα αποδεσμεύονται από το εργαστήριο.",
     visiting_notes: null,
     created_at: now,
   },
+  {
+  "id": "00000000-0000-4000-8000-000000000021",
+  "name": "Διαιτολογικό Ιατρείο",
+  "slug": "diaitologiko",
+  "sector": "outpatient",
+  "location_floor": "1ος όροφος",
+  "phone": "28210 82750",
+  "is_bookable": false,
+  "sort_order": 21,
+  "description": "Διατροφική αξιολόγηση, θεραπευτική παρέμβαση και εξατομικευμένη συμβουλευτική.",
+  "visiting_notes": "Δευτέρα και Παρασκευή 09:30–11:00, κατόπιν ραντεβού.",
+  "created_at": "2026-11-11T00:00:00.000Z"
+},
+  {
+  "id": "00000000-0000-4000-8000-000000000022",
+  "name": "Τμήμα Ψυχολογίας",
+  "slug": "psychologia",
+  "sector": "outpatient",
+  "location_floor": "1ος όροφος",
+  "phone": null,
+  "is_bookable": false,
+  "sort_order": 22,
+  "description": "Ψυχολογική αξιολόγηση, συμβουλευτική και ψυχοθεραπευτική υποστήριξη στο πλαίσιο της Ψυχιατρικής Κλινικής.",
+  "visiting_notes": "Πληροφορίες προγραμματισμού μέσω της Ψυχιατρικής Κλινικής.",
+  "created_at": "2026-11-11T00:00:00.000Z"
+},
+{
+  "id": "00000000-0000-4000-8000-000000000023",
+  "name": "Ιατρείο Πόνου",
+  "slug": "iatreio-ponou",
+  "sector": "surgical",
+  "location_floor": null,
+  "phone": null,
+  "is_bookable": false,
+  "sort_order": 23,
+  "description": "Το Ιατρείο Πόνου ανακουφίζει τους ασθενείς από τον οξύ ή χρόνιο πόνο και από το άγχος που προκαλεί ένα χρόνιο ή απειλητικό για τη ζωή νόσημα. Στόχος είναι η διαφύλαξη και η βελτιστοποίηση της ποιότητας ζωής των ασθενών και των φροντιστών τους.",
+  "visiting_notes": null,
+  "created_at": "2026-12-07T00:00:00.000Z"
+},
+
+{
+  "id": "00000000-0000-4000-8000-000000000024",
+  "name": "Φυσικοθεραπευτήριο",
+  "slug": "fysikotherapeftirio",
+  "sector": "outpatient",
+  "location_floor": null,
+  "phone": "28210 82537",
+  "is_bookable": false,
+  "sort_order": 24,
+  "description": "Θεραπεία και προγράμματα αποκατάστασης για εξωτερικούς και νοσηλευόμενους ασθενείς, κατόπιν παραπομπής ιατρού.",
+  "visiting_notes": null,
+  "created_at": "2026-12-07T00:00:00.000Z"
+},
+
+{
+  "id": "00000000-0000-4000-8000-000000000025",
+  "name": "Κεντρική Αποστείρωση",
+  "slug": "aposteirosi",
+  "sector": "surgical",
+  "location_floor": null,
+  "phone": "28210 82756",
+  "is_bookable": false,
+  "sort_order": 25,
+  "description": "Το τμήμα Κεντρικής Αποστείρωσης του Ναυτικού Νοσοκομείου Κρήτης (ΝΝΚ) υπάγεται στη Διεύθυνση Νοσηλευτικής Υπηρεσίας και καλύπτει τις ανάγκες αποστείρωσης όλων των επιμέρους τμημάτων του νοσηλευτικού ιδρύματος (Χειρουργείο, Αναισθησιολογικό, Τμήμα Επειγόντων Περιστατικών και Εξωτερικά Ιατρεία).",
+  "visiting_notes": null,
+  "created_at": "2026-12-07T00:00:00.000Z"
+},
 ];
 
 const FALLBACK_DOCTORS: Doctor[] = [
@@ -281,7 +311,10 @@ const FALLBACK_DOCTORS: Doctor[] = [
 ];
 
 export function getFallbackDepartments(): Department[] {
-  return FALLBACK_DEPARTMENTS;
+  return FALLBACK_DEPARTMENTS.map((department) => ({
+    ...applyClinicDirectory(department),
+    description: CLINIC_PAGES[department.slug]?.lead[0] ?? department.description,
+  }));
 }
 
 export function getFallbackDepartmentBySlug(
@@ -293,7 +326,8 @@ export function getFallbackDepartmentBySlug(
   }
 
   return {
-    ...department,
+    ...applyClinicDirectory(department),
+    description: CLINIC_PAGES[department.slug]?.lead[0] ?? department.description,
     doctors: FALLBACK_DOCTORS.filter((doctor) => doctor.department_id === department.id),
   };
 }

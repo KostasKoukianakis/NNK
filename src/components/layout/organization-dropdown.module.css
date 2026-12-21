@@ -1,0 +1,12 @@
+.panel { max-height: min(70svh, calc(100svh - 150px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: thin; scrollbar-color: #b4edff80 transparent; }
+.groups { columns: 2; column-gap: 12px; margin: 0; padding: 0; list-style: none; }
+.groups > .branch { break-inside: avoid; margin-bottom: 4px; }
+.link { display: flex; align-items: center; flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 3px; color: white; font-size: 14px; font-weight: 500; line-height: 1.35; }
+.link:hover, .link:focus-visible, .link[aria-current="page"] { background: #ffffff1a; }
+.toggle { justify-content: space-between; gap: 12px; width: 100%; text-align: left; cursor: pointer; }
+.toggle svg { flex-shrink: 0; }
+.toggle:hover, .toggle:focus-visible { color: white; background: #ffffff1a; }
+.toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.panel :is(a, button):focus-visible { outline: 2px solid #b4edff; outline-offset: -2px; }
+.children { margin: 2px 0 8px 12px; padding: 0 0 0 8px; border-left: 1px solid #b4edff40; list-style: none; }
+.children .link { font-weight: 400; color: #d8efff; }

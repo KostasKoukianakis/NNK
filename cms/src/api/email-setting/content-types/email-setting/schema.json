@@ -1,0 +1,32 @@
+{
+  "kind": "singleType",
+  "collectionName": "nnk_email_settings",
+  "info": {
+    "singularName": "email-setting",
+    "pluralName": "email-settings",
+    "displayName": "Email notifications"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "recipients": {
+      "type": "text"
+    },
+    "subject": {
+      "type": "string",
+      "default": "NNK | New form submission"
+    },
+    "message": {
+      "type": "text",
+      "default": "A new submission is available in the CMS. Sign in to read it. {{adminUrl}}"
+    },
+    "replyTo": {
+      "type": "email"
+    }
+  }
+}

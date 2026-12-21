@@ -44,3 +44,7 @@ next-env.d.ts
 # local tooling
 .cursor/
 .impeccable/
+
+# Private demonstration account credentials
+.demo/
+/tmp/handover-20261221/

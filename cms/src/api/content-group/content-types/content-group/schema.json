@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_content_groups",
+  "info": {
+    "singularName": "content-group",
+    "pluralName": "content-groups",
+    "displayName": "Shared texts"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "texts": {
+      "type": "component",
+      "component": "content.text",
+      "repeatable": true
+    }
+  }
+}

@@ -3,7 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import Link from "next/link";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { SECTOR_LABELS } from "@/lib/constants";
@@ -29,33 +30,6 @@ interface AppointmentWizardProps {
   onSubmit?: (values: BookingFormValues) => Promise<void> | void;
 }
 
-function buildSlots(daysAhead = 5) {
-  const slots: string[] = [];
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-
-  for (let day = 1; day <= daysAhead; day += 1) {
-    const date = new Date(start);
-    date.setDate(start.getDate() + day);
-    if (date.getDay() === 0 || date.getDay() === 6) {
-      continue;
-    }
-
-    for (const hour of [9, 10, 11, 12]) {
-      for (const minute of [0, 20, 40]) {
-        if (hour === 12 && minute > 0) {
-          continue;
-        }
-        const slot = new Date(date);
-        slot.setHours(hour, minute, 0, 0);
-        slots.push(slot.toISOString());
-      }
-    }
-  }
-
-  return slots;
-}
-
 function formatSlot(iso: string) {
   return new Intl.DateTimeFormat("el-GR", {
     weekday: "short",
@@ -63,6 +37,7 @@ function formatSlot(iso: string) {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Europe/Athens",
   }).format(new Date(iso));
 }
 
@@ -75,11 +50,11 @@ export function AppointmentWizard({
   const [step, setStep] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [slots, setSlots] = useState<string[]>([]);
-  const bookableDepartments = departments.filter((department) => department.is_bookable);
-
-  useEffect(() => {
-    setSlots(buildSlots());
-  }, []);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotError, setSlotError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [slotDay, setSlotDay] = useState("");
+  const bookableDepartments = departments.filter((department) => department.is_bookable && doctors.some(doctor => doctor.department_id === department.id));
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
@@ -92,12 +67,27 @@ export function AppointmentWizard({
     mode: "onTouched",
   });
 
-  const departmentId = form.watch("departmentId");
-  const doctorId = form.watch("doctorId");
-  const appointmentDate = form.watch("appointmentDate");
+  const departmentId = useWatch({ control: form.control, name: "departmentId" });
+  const doctorId = useWatch({ control: form.control, name: "doctorId" });
+  const appointmentDate = useWatch({ control: form.control, name: "appointmentDate" });
   const selectedDepartment = bookableDepartments.find((item) => item.id === departmentId);
   const selectedDoctor = doctors.find((item) => item.id === doctorId);
   const doctorsInDepartment = doctors.filter((doctor) => doctor.department_id === departmentId);
+  const dayKey = (slot: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Athens" }).format(new Date(slot));
+  const days = [...new Set(slots.map(dayKey))];
+  const visibleDay = days.includes(slotDay) ? slotDay : days[0];
+  const visibleSlots = slots.filter(slot => dayKey(slot) === visibleDay);
+
+  useEffect(() => {
+    if (!doctorId) return;
+    const controller = new AbortController();
+    fetch(`/api/appointments/slots?doctor=${doctorId}`, { signal: controller.signal, cache: "no-store" })
+      .then(async response => { const body = await response.json(); if (!response.ok) throw new Error(body.error); return body; })
+      .then(body => setSlots(body.slots))
+      .catch(error => { if (error.name !== "AbortError") setSlotError(error.message || "Οι ώρες δεν φορτώθηκαν."); })
+      .finally(() => { if (!controller.signal.aborted) setSlotsLoading(false); });
+    return () => controller.abort();
+  }, [doctorId]);
 
   function goNext() {
     if (step === 0 && !departmentId) {
@@ -130,6 +120,7 @@ export function AppointmentWizard({
     try {
       if (onSubmit) {
         await onSubmit(values);
+        setSuccess(true);
         return;
       }
 
@@ -140,8 +131,10 @@ export function AppointmentWizard({
       });
 
       if (!response.ok) {
-        throw new Error("Η κράτηση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.");
+        const body = await response.json();
+        throw new Error(body.error || "Η κράτηση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.");
       }
+      setSuccess(true);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Η κράτηση δεν ολοκληρώθηκε.";
@@ -163,11 +156,16 @@ export function AppointmentWizard({
         transition: { duration: 0.22, ease: easeOutExpo },
       };
 
+  if (success) return <section className="rounded-lg border border-[#b7cce0] bg-white p-8 sm:p-12" role="status"><h1 className="text-4xl text-[#103f79]">Το αίτημα καταχωρίστηκε.</h1><p className="my-6 text-lg">Η γραμματεία θα επιβεβαιώσει το ραντεβού σας. Μπορείτε να βλέπετε την κατάστασή του στην καρτέλα σας.</p><Link className="dash-button" href="/portal/appointments">Τα ραντεβού μου</Link></section>;
+
   return (
     <form
-      className="glass w-full rounded-[2rem] p-6 sm:p-10 lg:p-12 backdrop-blur-[22px] backdrop-saturate-150"
+      className="w-full rounded-lg border border-[#b7cce0] bg-white p-6 text-[#103f79] sm:p-10 lg:p-12"
       noValidate
-      onSubmit={form.handleSubmit(handleSubmit)}
+      onSubmit={event => {
+        if (step < STEPS.length - 1) { event.preventDefault(); goNext(); return; }
+        void form.handleSubmit(handleSubmit)(event);
+      }}
     >
       <ol className="mb-8 flex gap-2" aria-label="Βήματα κράτησης">
         {STEPS.map((item) => {
@@ -216,8 +214,8 @@ export function AppointmentWizard({
                           className={cn(
                             "flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 backdrop-blur-md",
                             selected
-                              ? "border-white/80 bg-white/50"
-                              : "border-white/40 bg-white/20",
+                              ? "border-[#044ab3] bg-[#e5eefb] ring-1 ring-[#044ab3]"
+                              : "border-[#b7cce0] bg-white hover:bg-[#f2f7fc]",
                           )}
                         >
                           <span>
@@ -235,6 +233,10 @@ export function AppointmentWizard({
                             onChange={() => {
                               field.onChange(department.id);
                               form.setValue("doctorId", "");
+                              form.setValue("appointmentDate", "");
+                              setSlots([]);
+                              setSlotsLoading(false);
+                              setSlotError("");
                               form.clearErrors("departmentId");
                             }}
                           />
@@ -259,7 +261,7 @@ export function AppointmentWizard({
               </legend>
               <p className="mt-2 text-[var(--muted)]">{selectedDepartment?.name}</p>
               {doctorsInDepartment.length === 0 ? (
-                <p className="mt-6 rounded-2xl bg-white/35 p-4">
+                <p className="mt-6 rounded-2xl bg-[#f2f7fc] p-4">
                   Δεν υπάρχουν δημοσιευμένοι ιατροί για αυτή την κλινική. Καλέστε 28210 82628.
                 </p>
               ) : (
@@ -276,8 +278,8 @@ export function AppointmentWizard({
                             className={cn(
                             "flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 backdrop-blur-md",
                             selected
-                              ? "border-white/80 bg-white/50"
-                              : "border-white/40 bg-white/20",
+                              ? "border-[#044ab3] bg-[#e5eefb] ring-1 ring-[#044ab3]"
+                              : "border-[#b7cce0] bg-white hover:bg-[#f2f7fc]",
                             )}
                           >
                             <span>
@@ -295,6 +297,10 @@ export function AppointmentWizard({
                               checked={selected}
                               onChange={() => {
                                 field.onChange(doctor.id);
+                                form.setValue("appointmentDate", "");
+                                setSlots([]);
+                                setSlotsLoading(true);
+                                setSlotError("");
                                 form.clearErrors("doctorId");
                               }}
                             />
@@ -319,14 +325,16 @@ export function AppointmentWizard({
                 Διαθέσιμες ώρες
               </legend>
               <p className="mt-2 text-[var(--muted)]">
-                {selectedDoctor?.full_name}. Τα ραντεβού εξωτερικών ιατρείων είναι Δευτέρα–Παρασκευή.
+                {selectedDoctor?.full_name}. Διαθέσιμες ώρες του ωραρίου για τις επόμενες δύο εβδομάδες, ώρα Ελλάδας.
               </p>
+              {slotsLoading ? <p role="status" className="mt-6">Φόρτωση διαθέσιμων ωρών…</p> : slotError ? <p role="alert" className="mt-6">{slotError}</p> : !slots.length ? <p className="mt-6">Δεν υπάρχουν διαθέσιμες ώρες. Επιλέξτε άλλον ιατρό ή επικοινωνήστε με τη γραμματεία.</p> : null}
+              {!!days.length && <label className="mt-6 grid gap-2">Ημέρα ραντεβού<select className="min-h-12 rounded border border-[#b7cce0] bg-white px-3" value={visibleDay} onChange={event => { setSlotDay(event.target.value); form.setValue("appointmentDate", ""); }}>{days.map(day => <option value={day} key={day}>{new Intl.DateTimeFormat("el-GR", { dateStyle: "full", timeZone: "Europe/Athens" }).format(new Date(`${day}T12:00:00+02:00`))}</option>)}</select></label>}
               <Controller
                 control={form.control}
                 name="appointmentDate"
                 render={({ field }) => (
                   <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {slots.map((slot) => {
+                    {visibleSlots.map((slot) => {
                       const selected = field.value === slot;
                       return (
                         <button
@@ -336,7 +344,7 @@ export function AppointmentWizard({
                             "min-h-11 rounded-xl border px-3 py-2 text-left text-sm backdrop-blur-md",
                             selected
                               ? "border-[var(--primary)] bg-[var(--primary)] text-white"
-                              : "border-white/40 bg-white/25 hover:bg-white/45",
+                              : "border-[#b7cce0] bg-white hover:bg-[#e5eefb]",
                           )}
                           aria-pressed={selected}
                           onClick={() => {
@@ -364,7 +372,7 @@ export function AppointmentWizard({
               <legend className="font-[family-name:var(--font-display)] text-3xl">
                 Επιβεβαίωση
               </legend>
-              <dl className="mt-6 grid gap-3 rounded-2xl bg-white/35 p-4">
+              <dl className="mt-6 grid gap-3 rounded-2xl bg-[#f2f7fc] p-4">
                 <div>
                   <dt className="text-sm text-[var(--muted)]">Κλινική</dt>
                   <dd className="font-semibold">{selectedDepartment?.name}</dd>
@@ -385,9 +393,11 @@ export function AppointmentWizard({
                 <textarea
                   id="notes"
                   rows={4}
-                  className="w-full rounded-xl border border-white/55 bg-white/35 p-3 text-base backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                  maxLength={500}
+                  className="w-full rounded-xl border border-[#b7cce0] bg-[#f2f7fc] p-3 text-base backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
                   {...form.register("notes")}
                 />
+                <p className="text-sm">Μην καταχωρίζετε δεδομένα υγείας στο σημείωμα.</p>
               </div>
               {submitError ? (
                 <p className="mt-3 text-sm text-[var(--emergency)]" role="alert">
@@ -401,12 +411,12 @@ export function AppointmentWizard({
 
       <div className="mt-8 flex flex-wrap gap-3">
         {step > 0 ? (
-          <Button type="button" variant="outline" onClick={goBack}>
+          <Button type="button" variant="outline" className="border-[#b7cce0] text-[#103f79] hover:bg-[#eef4fa]" onClick={goBack}>
             Πίσω
           </Button>
         ) : null}
         {step < STEPS.length - 1 ? (
-          <Button type="button" onClick={goNext}>
+          <Button type="button" onClick={event => { event.preventDefault(); goNext(); }}>
             Συνέχεια
           </Button>
         ) : (

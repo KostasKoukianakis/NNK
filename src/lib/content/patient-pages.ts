@@ -1,3 +1,5 @@
+import { CLINIC_DIRECTORY } from "./clinic-directory";
+import { PATIENT_SERVICES } from "@/lib/constants";
 import { HOSPITAL } from "@/lib/constants";
 
 export type InfoRow = {
@@ -19,6 +21,7 @@ export type InfoSection = {
 };
 
 export type InfoPageContent = {
+  images?: { src: string; alt: string }[];
   eyebrow: string;
   title: string;
   lead: string[];
@@ -34,12 +37,11 @@ export const OUTPATIENT_CLINICS = [
   "Πλαστικής χειρουργικής",
   "Παθολογικό",
   "Καρδιολογικό",
-  "Δερματολογικό",
   "Ψυχιατρικό, ψυχοθεραπείας και ψυχομετρίας",
   "Οδοντιατρικό",
   "Πνευμονολογικό",
-  "Γαστρεντερολογικό",
-  "Ουρολογικό",
+  "Διαιτολογικό",
+  "Ψυχολογικό",
 ];
 
 export const PATIENT_PAGES = {
@@ -113,7 +115,7 @@ export const PATIENT_PAGES = {
       {
         title: "Πριν το ραντεβού",
         steps: [
-          `Κλείστε ώρα από το portal ή τηλεφωνικά στα ${HOSPITAL.phones.appointments.join(" και ")}, ${HOSPITAL.secretariatHours}.`,
+          `Κλείστε ώρα από το επίσημο Ηλεκτρονικό Κέντρο Εξυπηρέτησης Ληπτών Υγείας ή τηλεφωνικά στα ${HOSPITAL.phones.appointments.join(" και ")}, ${HOSPITAL.secretariatHours}.`,
           "Προσκομίστε ταυτότητα ή στρατιωτική ταυτότητα, ΑΜΚΑ και, όπου χρειάζεται, παραπεμπτικό ή βεβαίωση δικαιούχου.",
           "Δηλωθείτε στη γραμματεία πριν την εξέταση.",
         ],
@@ -131,7 +133,7 @@ export const PATIENT_PAGES = {
       },
     ],
     links: [
-      { href: "/portal/book", label: "Κλείσιμο ραντεβού" },
+      { href: PATIENT_SERVICES.home, label: "Κλείσιμο ραντεβού" },
       { href: "/departments", label: "Κλινικές" },
       { href: "/eligibility", label: "Δικαιούχοι" },
     ],
@@ -320,6 +322,7 @@ export const PATIENT_PAGES = {
       "Για επείγοντα ακολουθήστε τη σήμανση ΤΕΠ. Για εξωτερικά ιατρεία δηλώστε το ραντεβού στη γραμματεία.",
     ],
     sections: [
+      { title: "Με αστικό λεωφορείο", body: ["Μπορείτε να προσέλθετε στο νοσοκομείο με το αστικό λεωφορείο Νο 13."] },
       {
         title: "Διεύθυνση",
         rows: [
@@ -354,7 +357,6 @@ export const PATIENT_PAGES = {
         href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${HOSPITAL.name} ${HOSPITAL.addressLine}`)}`,
         label: "Άνοιγμα χάρτη",
       },
-      { href: "/p/asthenis/chartis", label: "Εσωτερική καθοδήγηση" },
       { href: "/phones", label: "Τηλέφωνα" },
     ],
   },
@@ -367,6 +369,16 @@ export const PATIENT_PAGES = {
       `Email γραμματείας: ${HOSPITAL.email}. Αιτήματα δεδομένων υγείας δεν στέλνονται με email.`,
     ],
     sections: [
+      {
+        title: "Υπηρεσίες ΝΝΚ",
+        rows: [
+          { label: "Διαιτολογικό Ιατρείο", value: "28210 82750", phone: "28210 82750" },
+          { label: "Στρατιωτικό φαρμακείο", value: "28210 82619", phone: "28210 82619" },
+          { label: "Διευθύντρια Νοσηλευτικής Υπηρεσίας", value: "28210 82512", phone: "28210 82512" },
+          { label: "Γραμματεία Νοσηλευτικής Υπηρεσίας", value: "28210 82550", phone: "28210 82550" },
+          { label: "Τμήμα Πολιτικού Προσωπικού", value: "28210 85085", phone: "28210 85085" },
+        ],
+      },
       {
         title: "Κεντρικές γραμμές",
         rows: [
@@ -403,27 +415,8 @@ export const PATIENT_PAGES = {
         ],
       },
       {
-        title: "Κλινικές και ιατρεία",
-        body: [
-          "Τα περισσότερα εξωτερικά ιατρεία και κλινικές εξυπηρετούνται μέσω των γραμμών ραντεβού. Για ειδικό τμήμα, ζητήστε σύνδεση από τη γραμματεία.",
-        ],
-        rows: [
-          {
-            label: "Χειρουργικές κλινικές / ραντεβού",
-            value: HOSPITAL.phones.appointments[0],
-            phone: HOSPITAL.phones.appointments[0],
-          },
-          {
-            label: "Δεύτερη γραμμή ραντεβού",
-            value: HOSPITAL.phones.appointments[1],
-            phone: HOSPITAL.phones.appointments[1],
-          },
-          {
-            label: "Καταδυτική και υπερβαρική",
-            value: HOSPITAL.phones.hyperbaric,
-            phone: HOSPITAL.phones.hyperbaric,
-          },
-        ],
+        title: "Εξωτερικά ιατρεία, εργαστήρια και κλινικές",
+        rows: CLINIC_DIRECTORY.map(row => ({ label: row.label, value: row.phone, phone: row.phone })),
       },
     ],
     links: [
@@ -445,11 +438,11 @@ export const PATIENT_PAGES = {
         cards: [
           {
             title: "Ισόγειο",
-            body: "Υποδοχή, γραμματεία, ΤΕΠ και οδοντιατρική, όπου αυτό αναγράφεται στην σήμανση της κλινικής.",
+            body: "Υποδοχή, γραμματεία, Τμήμα Επειγόντων Περιστατικών και Καταδυτική – Υπερβαρική Ιατρική.",
           },
           {
-            title: "Όροφοι",
-            body: "Κλινικές, εξωτερικά ιατρεία και νοσηλευτική πτέρυγα. Ακολουθήστε τη σήμανση ή ζητήστε κατεύθυνση στην είσοδο.",
+            title: "1ος όροφος",
+            body: "Ορθοπεδικό, Πνευμονολογικό, Βιοπαθολογικό, Οδοντιατρικό, Διαιτολογικό και Ψυχολογικό.",
           },
           {
             title: "Υπερβαρική",
@@ -515,7 +508,7 @@ export const PATIENT_PAGES = {
       {
         title: "Εξωτερικά ιατρεία",
         body: [
-          "Μόνο με ραντεβού. Κλείστε ώρα από το portal ή τηλεφωνικά. Φέρτε ταυτότητα, ΑΜΚΑ και παραπεμπτικό όπου χρειάζεται.",
+          "Μόνο με ραντεβού. Κλείστε ώρα από το επίσημο σύστημα ραντεβού ή τηλεφωνικά. Φέρτε ταυτότητα, ΑΜΚΑ και παραπεμπτικό όπου χρειάζεται.",
         ],
       },
       {

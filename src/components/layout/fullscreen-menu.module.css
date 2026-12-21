@@ -1,0 +1,80 @@
+.dialog {
+  position: fixed;
+  inset: var(--site-menu-top, 96px) 0 0;
+  width: 100%;
+  height: calc(100dvh - var(--site-menu-top, 96px));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+}
+
+.dialog[open] { display: flex; flex-direction: column; animation: enter 560ms cubic-bezier(.22, 1, .36, 1) both; }
+.dialog::backdrop { background: #123b7626; }
+.dialog[aria-busy="true"]::after { content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 2px; background: var(--blue); animation: navigationProgress 1s ease-in-out infinite; pointer-events: none; }
+.decoration { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask-size: 100% 100%; mask-repeat: no-repeat; }
+.breathingRoom { flex: 1 0 clamp(180px, 24dvh, 340px); pointer-events: none; }
+.heart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .55;
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+}
+.scrollArea { position: relative; }
+.dialog[open] .navigation > :nth-child(1) { animation: contentEnter 500ms 200ms both; }
+.dialog[open] .navigation > :nth-child(2) { animation: contentEnter 500ms 260ms both; }
+.dialog[open] .navigation > :nth-child(3) { animation: contentEnter 500ms 320ms both; }
+.dialog[open] .navigation > :nth-child(4) { animation: contentEnter 500ms 380ms both; }
+.dialog[open] .navigation > :nth-child(5) { animation: contentEnter 500ms 440ms both; }
+.dialog[open] .navigation > :nth-child(6) { animation: contentEnter 500ms 500ms both; }
+.scrollArea { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(1.5rem, 3vw, 3rem) clamp(1.25rem, 3.2vw, 3.5rem) 1.5rem; }
+.navigation { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem clamp(2rem, 5vw, 5rem); margin-bottom: 3rem; }
+.section { min-width: 0; }
+.section h3 { margin: 0; border-bottom: 1px solid #044ab333; font-size: clamp(1.5rem, 2.65vw, 2.5rem); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
+.section h3 > a, .section h3 > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 96px; gap: 1rem; padding: 1rem 0; font: inherit; letter-spacing: inherit; }
+.section h3 svg { width: 24px; height: 24px; flex-shrink: 0; }
+.section > .disclosurePanel > div > ul { padding-top: .75rem; }
+.section ul { list-style: none; margin: 0; padding: 0; }
+.section li > a { display: flex; align-items: center; min-height: 44px; padding: .5rem 0; font-size: 1.0625rem; line-height: 1.25; }
+.section ul ul { margin: .15rem 0 .65rem .3rem; padding-left: .9rem; border-left: 1px solid #044ab326; }
+.section ul ul a { font-size: 1rem; color: #345c91; }
+.section ul ul ul a { font-size: .9375rem; }
+.disclosure { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 44px; padding: .5rem 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.disclosure svg { flex-shrink: 0; transition: transform 280ms ease; }
+.disclosure[aria-expanded="true"] svg { transform: rotate(180deg); }
+.disclosure:hover { color: #033477; }
+.section li > .disclosure { font-size: 1.0625rem; line-height: 1.25; }
+.section ul ul .disclosure { font-size: 1rem; color: #345c91; }
+.disclosurePanel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 320ms ease, opacity 220ms ease, visibility 320ms; }
+.disclosurePanel[data-expanded="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.disclosurePanel > div { min-height: 0; overflow: hidden; }
+.navigation a { cursor: pointer; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.navigation a:hover { text-decoration: underline; }
+.navigation a[aria-current="page"] { text-decoration: underline; }
+.dialog a:focus-visible, .dialog button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.appointment { align-self: flex-start; flex-shrink: 0; margin: 1.5rem 0; }
+.contact { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; gap: 1rem; margin-top: auto; padding-top: 1.25rem; border-top: 1px solid #044ab326; font-size: 1rem; }
+.contact a { display: flex; align-items: center; gap: .75rem; }
+.contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes navigationProgress { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@keyframes contentEnter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .breathingRoom { flex-basis: 180px; }
+  .heart { opacity: .35; }
+  .navigation { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .section h3 { font-size: 1.75rem; }
+  .section h3 > a, .section h3 > button { min-height: 80px; }
+  .contact { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open], .dialog[open] .navigation > :nth-child(n) { animation: none; }
+  .disclosurePanel, .disclosure svg { transition: none; }
+  .dialog[aria-busy="true"]::after { animation: none; width: 100%; opacity: .4; }
+}

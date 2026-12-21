@@ -1,7 +1,11 @@
+import { requirePublishedCmsPage } from "@/lib/cms/client";
+import { localizeMetadata } from "@/lib/i18n/server";
+
+import { Text as T } from "@/components/i18n/locale-provider";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/ui/glass";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Κοινωνική προσφορά",
 };
 
@@ -24,20 +28,23 @@ const ITEMS = [
   "Σεμινάρια με το ΕΚΑΒ για βασική διαχείριση τραύματος, ΚΑΡΠΑ και μεταφορά τραυματία.",
 ];
 
-export default function ContributionPage() {
+export default async function ContributionPage() {
+  await requirePublishedCmsPage();
   return (
     <PageShell wide>
-      <h1 className="text-5xl">Κοινωνική προσφορά</h1>
-      <p className="mt-4 max-w-prose text-lg">
-        Δευτεροβάθμια νοσοκομειακή περίθαλψη και η συμβολή του νοσοκομείου στην Κρήτη, πέρα από τους δικαιούχους της φρουράς.
-      </p>
+      <h1 className="text-5xl"><T>{"Κοινωνική προσφορά"}</T></h1>
+      <p className="mt-4 max-w-prose text-lg"><T>{"Δευτεροβάθμια νοσοκομειακή περίθαλψη και η συμβολή του νοσοκομείου στην Κρήτη, πέρα από τους δικαιούχους της φρουράς."}</T></p>
       <ul className="mt-10 grid gap-3 lg:grid-cols-2">
         {ITEMS.map((item) => (
           <li key={item} className="rounded-2xl bg-white/30 p-4">
-            {item}
+            <T>{item}</T>
           </li>
         ))}
       </ul>
     </PageShell>
   );
+}
+
+export async function generateMetadata() {
+  return localizeMetadata(metadata);
 }

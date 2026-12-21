@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_content_media",
+  "info": {
+    "displayName": "media"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    },
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "videos",
+        "files"
+      ]
+    },
+    "alt": {
+      "type": "string"
+    },
+    "initialFileId": {
+      "type": "integer",
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    }
+  }
+}

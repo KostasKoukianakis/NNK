@@ -1,0 +1,14 @@
+.git
+.next
+node_modules
+.demo
+.env*
+!.env.example
+/docs/
+/supabase/
+/scripts/
+/tmp/
+*.tsbuildinfo
+
+/cms/
+/compose.cms.yaml

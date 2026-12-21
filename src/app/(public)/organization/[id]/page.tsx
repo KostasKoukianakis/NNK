@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function OrgProfileRedirect() {
+export default async function OrgProfileRedirect() {
   redirect("/organization");
 }

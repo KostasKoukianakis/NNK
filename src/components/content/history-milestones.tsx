@@ -1,4 +1,6 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+
 
 import { BlueDitherImage } from "@/components/visual/blue-dither-image";
 
@@ -32,9 +34,9 @@ export function HistoryMilestones({ items }: { items: readonly HistoryMilestone[
               enter={ENTER[item.place]}
             />
           </div>
-          <p className="hist-year">{item.figure}</p>
-          <p className="hist-mile-label">{item.label}</p>
-          <p className="hist-mile-body">{item.body}</p>
+          <p className="hist-year"><T>{item.figure}</T></p>
+          <p className="hist-mile-label"><T>{item.label}</T></p>
+          <p className="hist-mile-body"><T>{item.body}</T></p>
         </li>
       ))}
     </ol>

@@ -11,7 +11,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const json = await request.json();
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Μη επιτρεπτή προέλευση." }, { status: 403 });
+  let json: unknown;
+  try { json = await request.json(); } catch { return NextResponse.json({ error: "Μη έγκυρα στοιχεία." }, { status: 400 }); }
   const parsed = bookingSchema.safeParse(json);
 
   if (!parsed.success) {
@@ -26,19 +29,18 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Απαιτείται σύνδεση." }, { status: 401 });
   }
+  if (user.app_metadata.nnk_password_setup_required) return NextResponse.json({ error: "Ολοκληρώστε πρώτα την ενεργοποίηση του λογαριασμού σας." }, { status: 403 });
 
-  const { error } = await supabase.from("appointments").insert({
-    patient_id: user.id,
-    doctor_id: parsed.data.doctorId,
-    department_id: parsed.data.departmentId,
-    appointment_date: parsed.data.appointmentDate,
-    notes: parsed.data.notes || null,
-    status: "pending",
+  const { data, error } = await supabase.rpc("request_appointment", {
+    p_doctor: parsed.data.doctorId,
+    p_department: parsed.data.departmentId,
+    p_at: parsed.data.appointmentDate,
+    p_notes: parsed.data.notes || null,
   });
 
   if (error) {
-    return NextResponse.json({ error: "Το ραντεβού δεν καταχωρίστηκε." }, { status: 400 });
+    return NextResponse.json({ error: "Η ώρα δεν είναι πλέον διαθέσιμη ή η κράτηση δεν επιτρέπεται. Επιλέξτε ξανά ώρα." }, { status: 409 });
   }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  return NextResponse.json({ ok: true, id: data }, { status: 201 });
 }

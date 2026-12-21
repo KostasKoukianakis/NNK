@@ -1,0 +1,105 @@
+{
+  "checked": "2026-12-21",
+  "cms": "Strapi 5.67.0",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 15,
+    "high": 13,
+    "critical": 0,
+    "total": 28
+  },
+  "advisories": [
+    {
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "title": "@hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+      "url": "https://github.com/advisories/GHSA-rmxm-3fg6-px4f",
+      "range": ">=1.19.10 <2.1.3"
+    },
+    {
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+      "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+      "range": ">=3.0.0 <8.1.0"
+    },
+    {
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what: Deeply nested selectors overflow the parser call stack",
+      "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+      "range": ">=2.0.0 <8.1.0"
+    },
+    {
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+      "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+      "range": ">=3.0.0 <8.1.0"
+    },
+    {
+      "package": "glob",
+      "severity": "moderate",
+      "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
+      "url": "https://github.com/advisories/GHSA-qxr8-q827-836c",
+      "range": ">=13.0.5 <=14.0.5"
+    },
+    {
+      "package": "glob",
+      "severity": "moderate",
+      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+      "range": "<=14.0.5"
+    },
+    {
+      "package": "minimatch",
+      "severity": "moderate",
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "range": ">=7.0.0 <11.0.1"
+    },
+    {
+      "package": "minimatch",
+      "severity": "moderate",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "range": ">=7.4.0 <=11.0.7"
+    },
+    {
+      "package": "react-router",
+      "severity": "moderate",
+      "title": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)",
+      "url": "https://github.com/advisories/GHSA-wrjc-x8rr-h8h6",
+      "range": ">=6.0.0 <7.18.0"
+    },
+    {
+      "package": "react-router",
+      "severity": "moderate",
+      "title": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration",
+      "url": "https://github.com/advisories/GHSA-337j-9hxr-rhxg",
+      "range": ">=6.4.0 <7.18.0"
+    },
+    {
+      "package": "react-router",
+      "severity": "moderate",
+      "title": "React Router: Open redirect via tab character in redirect() paths \u2014 bypass of the CVE-2026-53669 / CVE-2026-40181 normalization",
+      "url": "https://github.com/advisories/GHSA-7m2v-44vx-v55w",
+      "range": ">=6.4.0 <7.18.3"
+    },
+    {
+      "package": "react-router",
+      "severity": "high",
+      "title": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling",
+      "url": "https://github.com/advisories/GHSA-x8j4-g9rr-8j87",
+      "range": ">=6.0.0 <7.18.3"
+    },
+    {
+      "package": "zod",
+      "severity": "high",
+      "title": "Zod can exhaust memory while validating oversized constrained collections",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "range": "<4.6.6"
+    }
+  ]
+}

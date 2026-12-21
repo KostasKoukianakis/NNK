@@ -1,16 +1,19 @@
+import { requirePublishedCmsPage } from "@/lib/cms/client";
+import { localizeMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
-import { ContactFaq } from "@/components/contact/contact-faq";
 import { ContactView } from "@/components/contact/contact-view";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Επικοινωνία",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await requirePublishedCmsPage();
   return (
-    <>
-      <ContactView />
-      <ContactFaq />
-    </>
+    <ContactView />
   );
+}
+
+export async function generateMetadata() {
+  return localizeMetadata(metadata);
 }

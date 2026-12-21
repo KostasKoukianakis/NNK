@@ -1,7 +1,9 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
 
-import Image from "next/image";
-import Link from "next/link";
+
+import { LocalizedImage as Image } from "@/components/i18n/localized";
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,17 +17,18 @@ export type { AnnouncementArticle };
 
 export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[] }) {
   const [active, setActive] = useState<string[]>([]);
+  const categories = useMemo(() => [...new Set([...ANNOUNCEMENT_CATEGORIES, ...articles.map(article => article.category).filter(Boolean)])], [articles]);
 
   const featured = articles.find((a) => a.featured) ?? articles[0];
   const counts = useMemo(() => {
     const map = Object.fromEntries(
-      ANNOUNCEMENT_CATEGORIES.map((c) => [c, 0]),
+      categories.map((c) => [c, 0]),
     ) as Record<string, number>;
     for (const a of articles) {
       if (map[a.category] !== undefined) map[a.category] += 1;
     }
     return map;
-  }, [articles]);
+  }, [articles, categories]);
 
   const filtered = useMemo(() => {
     if (active.length === 0) return articles;
@@ -43,7 +46,7 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
       <section className="announcements-hero">
         <div className="announcements-hero-wrap">
           <div className="announcements-heading">
-            <h1 className="announcements-h1">Ανακοινώσεις</h1>
+            <h1 className="announcements-h1"><T>{"Ανακοινώσεις"}</T></h1>
           </div>
 
           {featured ? (
@@ -52,20 +55,20 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
                 <div className="announcements-left-content">
                   <div className="announcements-wrapper-left">
                     <div className="announcements-tags-highlight announcements-tags-on-blue">
-                      <span className="news-tag news-tag-on-blue">{featured.category}</span>
+                      <span className="news-tag news-tag-on-blue"><T>{featured.category}</T></span>
                       <span className="news-tag news-tag-on-blue">
-                        {formatAnnouncementDate(featured.published_at)}
+                        <T>{formatAnnouncementDate(featured.published_at)}</T>
                       </span>
                     </div>
                     <div className="announcements-highlight-box">
-                      <h2 className="announcements-highlight-title">{featured.title}</h2>
+                      <h2 className="announcements-highlight-title"><T>{featured.title}</T></h2>
                       <div className="announcements-button-wrap">
                         <Link
                           href={`/announcements/${featured.id}`}
                           aria-label="Διαβάστε το άρθρο"
                           className="announcements-read-btn"
                         >
-                          <span>Διαβάστε</span>
+                          <span><T>{"Διαβάστε"}</T></span>
                           <span className="announcements-read-arrow" aria-hidden="true">
                             <ArrowUpRight className="size-[1.1em]" strokeWidth={2.25} />
                           </span>
@@ -97,25 +100,23 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
       <section className="announcements-latest" id="latest">
         <div className="announcements-latest-wrap">
           <div className="announcements-heading-all">
-            <h2 className="announcements-h2">Τελευταίες ενημερώσεις</h2>
+            <h2 className="announcements-h2"><T>{"Τελευταίες ενημερώσεις"}</T></h2>
           </div>
 
           <div className="announcements-flex">
             <aside className="announcements-filters-wrap">
               <div className="announcements-stick">
                 <div className="announcements-filters-title-row">
-                  <div className="announcements-filters-title">Κατηγορίες άρθρων</div>
+                  <div className="announcements-filters-title"><T>{"Κατηγορίες άρθρων"}</T></div>
                   <button
                     type="button"
                     className="announcements-reset announcements-reset-mobile"
                     onClick={() => setActive([])}
-                  >
-                    Επαναφορά φίλτρων
-                  </button>
+                  ><T>{"Επαναφορά φίλτρων"}</T></button>
                 </div>
 
                 <div className="announcements-filters-flex" role="list">
-                  {ANNOUNCEMENT_CATEGORIES.map((cat) => {
+                  {categories.map((cat) => {
                     const count = counts[cat] ?? 0;
                     const isOn = active.includes(cat);
                     const disabled = count === 0;
@@ -128,8 +129,8 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
                           disabled={disabled}
                           onClick={() => toggleCategory(cat)}
                         >
-                          <span>{cat}</span>
-                          <sup className="announcements-chip-count">{count}</sup>
+                          <span><T>{cat}</T></span>
+                          <sup className="announcements-chip-count"><T>{count}</T></sup>
                         </button>
                       </div>
                     );
@@ -140,9 +141,7 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
                   type="button"
                   className="announcements-reset announcements-reset-desktop"
                   onClick={() => setActive([])}
-                >
-                  Επαναφορά φίλτρων
-                </button>
+                ><T>{"Επαναφορά φίλτρων"}</T></button>
               </div>
             </aside>
 
@@ -166,13 +165,13 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
                       </div>
                       <div className="announcements-content mt-[0.875em]">
                         <div className="announcements-tags-highlight mb-[0.75em] flex items-center justify-start gap-x-[0.25em]">
-                          <span className="news-tag">{item.category}</span>
+                          <span className="news-tag"><T>{item.category}</T></span>
                           <span className="news-tag">
-                            {formatAnnouncementDate(item.published_at)}
+                            <T>{formatAnnouncementDate(item.published_at)}</T>
                           </span>
                         </div>
                         <h3 className="announcements-article-title font-medium text-[var(--blue)]">
-                          {item.title}
+                          <T>{item.title}</T>
                         </h3>
                       </div>
                     </Link>
@@ -181,9 +180,7 @@ export function AnnouncementsView({ articles }: { articles: AnnouncementArticle[
               </div>
 
               {filtered.length === 0 ? (
-                <p className="mt-8 text-[1em] text-[var(--blue)]/70">
-                  Δεν βρέθηκαν ανακοινώσεις για τα επιλεγμένα φίλτρα.
-                </p>
+                <p className="mt-8 text-[1em] text-[var(--blue)]/70"><T>{"Δεν βρέθηκαν ανακοινώσεις για τα επιλεγμένα φίλτρα."}</T></p>
               ) : null}
             </div>
           </div>

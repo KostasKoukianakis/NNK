@@ -1,0 +1,104 @@
+{
+  "kind": "collectionType",
+  "collectionName": "nnk_pages",
+  "info": {
+    "singularName": "page",
+    "pluralName": "pages",
+    "displayName": "Pages"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "parent": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::page.page",
+      "inversedBy": "children"
+    },
+    "children": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::page.page",
+      "mappedBy": "parent"
+    },
+    "navigationOrder": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "path": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "seoTitle": {
+      "type": "string"
+    },
+    "seoDescription": {
+      "type": "text"
+    },
+    "texts": {
+      "type": "component",
+      "component": "content.text",
+      "repeatable": true
+    },
+    "media": {
+      "type": "component",
+      "component": "content.media",
+      "repeatable": true
+    },
+    "links": {
+      "type": "component",
+      "component": "content.link",
+      "repeatable": true
+    },
+    "sections": {
+      "type": "component",
+      "component": "content.section",
+      "repeatable": true
+    },
+    "sourceTitle": {
+      "type": "string",
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    },
+    "clinicPhone": {
+      "type": "string"
+    },
+    "clinicFloor": {
+      "type": "string"
+    },
+    "clinicDescription": {
+      "type": "text"
+    },
+    "clinicNotes": {
+      "type": "text"
+    },
+    "clinicSector": {
+      "type": "enumeration",
+      "enum": [
+        "surgical",
+        "pathology",
+        "laboratory",
+        "dental",
+        "emergency",
+        "outpatient"
+      ]
+    },
+    "clinicPhoto": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    }
+  }
+}

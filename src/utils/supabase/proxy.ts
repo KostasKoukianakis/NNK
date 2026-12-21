@@ -38,12 +38,13 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
   const isProtected =
-    pathname.startsWith(PATIENT_PREFIX) || pathname.startsWith(ADMIN_PREFIX);
+    pathname.startsWith(PATIENT_PREFIX) || pathname.startsWith(ADMIN_PREFIX) || pathname.startsWith("/account/");
 
   if (!user && isProtected) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("next", pathname);
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(redirectUrl);
   }
 

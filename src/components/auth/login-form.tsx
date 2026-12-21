@@ -1,73 +1,24 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { login } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isSupabaseConfigured } from "@/lib/utils";
-import { loginSchema } from "@/lib/validations/booking";
-import { createClient } from "@/utils/supabase/client";
-
-type LoginValues = {
-  email: string;
-  password: string;
-};
+import { BotProtection } from "@/components/forms/bot-protection";
+import { Text as T } from "@/components/i18n/locale-provider";
 
 export function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [formError, setFormError] = useState<string | null>(null);
-  const form = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-  });
-
-  async function onSubmit(values: LoginValues) {
-    setFormError(null);
-
-    if (!isSupabaseConfigured()) {
-      setFormError("Η σύνδεση με το Supabase δεν έχει ρυθμιστεί ακόμα.");
-      return;
-    }
-
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword(values);
-
-    if (error) {
-      setFormError("Τα στοιχεία σύνδεσης δεν επαληθεύτηκαν.");
-      return;
-    }
-
-    router.push(searchParams.get("next") ?? "/portal");
-    router.refresh();
-  }
-
-  return (
-    <form className="mt-8 grid gap-4" onSubmit={form.handleSubmit(onSubmit)} noValidate>
-      <div className="grid gap-2">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" autoComplete="email" {...form.register("email")} />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="password">Κωδικός</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          {...form.register("password")}
-        />
-      </div>
-      {formError ? (
-        <p className="text-sm text-[var(--emergency)]" role="alert">
-          {formError}
-        </p>
-      ) : null}
-      <Button type="submit" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "Σύνδεση…" : "Σύνδεση"}
-      </Button>
-    </form>
-  );
+  const [state, action, pending] = useActionState(login, null);
+  const [attempt, setAttempt] = useState(0);
+  const params = useSearchParams();
+  return <form className="mt-8 grid gap-5" action={form => { setAttempt(v => v + 1); action(form); }}>
+    <input type="hidden" name="next" value={params.get("next") ?? ""} />
+    <div className="grid gap-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" autoComplete="username" required /></div>
+    <div className="grid gap-2"><Label htmlFor="password"><T>Κωδικός</T></Label><Input id="password" name="password" type="password" autoComplete="current-password" minLength={8} required /></div>
+    <BotProtection purpose="login" resetKey={attempt} />
+    {state?.error && <p className="text-sm text-[#8f3028]" role="alert"><T>{state.error}</T></p>}
+    <Button type="submit" disabled={pending}><T>{pending ? "Σύνδεση…" : "Σύνδεση"}</T></Button>
+  </form>;
 }

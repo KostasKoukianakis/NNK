@@ -1,404 +1,147 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Text as T, useLocale, useTranslator } from "@/components/i18n/locale-provider";
+import { HospitalEditorialImage } from "@/components/content/hospital-editorial-image";
+import { getLenisInstance } from "@/lib/scrollControl";
+import { createCareCorridor, getCareCamera, getCarePanel } from "./care-corridor";
+import type { CareWindow } from "./care-corridor";
+import styles from "./home-cutting-edge.module.css";
 
 const WORKFLOWS = [
   {
     title: "Εξωτερικά ιατρεία",
     body: "Προγραμματισμένη περίθαλψη σε τέσσερις τομείς, με μικτή πτέρυγα και δύο χειρουργικές αίθουσες. Ραντεβού μόνο κατόπιν προγραμματισμού, με σαφή ροή από την παραπομπή έως την εξέταση.",
-    align: "is-first" as const,
+    image: "/media/hospital/dental.jpg",
+    alt: "Οδοντιατρικό ιατρείο του ΝΝΚ",
+    altEn: "Dental clinic at the Naval Hospital of Crete",
   },
   {
     title: "Επείγοντα 24ωρο",
     body: "Ιατρείο επειγόντων χωρίς ραντεβού, με συνεχή ετοιμότητα για συμβάντα στη Σούδα και τον ΒΟΑΚ. Τηλέφωνα 28210 82538 και 28210 82414 για άμεση επικοινωνία.",
-    align: "is-second" as const,
+    image: "/media/hospital/ct-room.jpg",
+    alt: "Σύγχρονος εξοπλισμός του ΝΝΚ",
+    altEn: "Diagnostic equipment at the Naval Hospital of Crete",
   },
   {
     title: "Υπερβαρική",
     body: "Καταδυτική και υπερβαρική κάλυψη του νότιου ελλαδικού χώρου και του νοτιοανατολικού Αιγαίου. Επιχειρησιακή ετοιμότητα με σαφή όρια αρμοδιότητας και πρωτοκόλλων.",
-    align: "is-third" as const,
+    image: "/media/hospital/ypervariki.webp",
+    alt: "Ενδεικτική απεικόνιση υπερβαρικού θαλάμου με πίνακα ελέγχου σε κλινικό χώρο",
+    altEn: "Illustrative view of a hyperbaric chamber and control panel in a clinical room",
   },
   {
-    title: "Νοσηλεία & Portal",
-    body: "Προγραμματισμένη εισαγωγή, νοσηλεία και εξιτήριο μέσω γραμματείας, με portal για ιστορικό και αποτελέσματα. Ελεγχόμενη πρόσβαση για δικαιούχους μετά τη σύνδεση.",
-    align: "is-fourth" as const,
+    title: "Νοσηλεία και φροντίδα",
+    body: "Προγραμματισμένη εισαγωγή, νοσηλεία και εξιτήριο μέσω γραμματείας. Τα ηλεκτρονικά ραντεβού και η εγγραφή ασθενών εξυπηρετούνται από το επίσημο σύστημα του νοσοκομείου.",
+    image: "/media/hospital/hospital-exterior.jpg",
+    alt: "Το Ναυτικό Νοσοκομείο Κρήτης στη Σούδα σήμερα",
+    altEn: "The Naval Hospital of Crete in Souda today",
   },
 ] as const;
 
-function clamp(v: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, v));
-}
-
-/** Soft ECG run — same curves as foundation (top) section */
-function ecgRun(x0: number, x1: number, y: number, amp: number, period = 220) {
-  const dir = x1 >= x0 ? 1 : -1;
-  const span = Math.abs(x1 - x0);
-  let d = "";
-  let traveled = 0;
-  let x = x0;
-
-  while (traveled < span - 12) {
-    const remain = span - traveled;
-    const p = Math.min(period, remain);
-    if (p < 40) break;
-    const s = dir;
-
-    d += ` L${x + s * p * 0.18} ${y}`;
-    d += ` C${x + s * p * 0.22} ${y} ${x + s * p * 0.24} ${y - amp * 0.22} ${x + s * p * 0.28} ${y - amp * 0.22}`;
-    d += ` C${x + s * p * 0.32} ${y - amp * 0.22} ${x + s * p * 0.34} ${y} ${x + s * p * 0.38} ${y}`;
-    d += ` L${x + s * p * 0.44} ${y}`;
-    d += ` C${x + s * p * 0.46} ${y} ${x + s * p * 0.47} ${y + amp * 0.14} ${x + s * p * 0.49} ${y + amp * 0.12}`;
-    d += ` C${x + s * p * 0.51} ${y + amp * 0.08} ${x + s * p * 0.52} ${y - amp * 0.85} ${x + s * p * 0.55} ${y - amp}`;
-    d += ` C${x + s * p * 0.58} ${y - amp * 0.85} ${x + s * p * 0.59} ${y + amp * 0.22} ${x + s * p * 0.62} ${y + amp * 0.28}`;
-    d += ` C${x + s * p * 0.64} ${y + amp * 0.18} ${x + s * p * 0.66} ${y} ${x + s * p * 0.68} ${y}`;
-    d += ` L${x + s * p * 0.74} ${y}`;
-    d += ` C${x + s * p * 0.78} ${y} ${x + s * p * 0.8} ${y - amp * 0.32} ${x + s * p * 0.85} ${y - amp * 0.34}`;
-    d += ` C${x + s * p * 0.9} ${y - amp * 0.32} ${x + s * p * 0.92} ${y} ${x + s * p * 0.96} ${y}`;
-    d += ` L${x + s * p} ${y}`;
-
-    x += s * p;
-    traveled += p;
-  }
-
-  d += ` L${x1} ${y}`;
-  return d;
-}
-
-/**
- * Cutting-edge top flow — Cantor right→left stepped route + foundation ECG style.
- * Geometry mirrors original c8-flow--top corridors.
- */
-function buildTopEcg(offset = 0, amp = 34) {
-  const yA = 943.5 + offset;
-  const yB = 513 + offset * 0.3;
-  const yC = 258 + offset * 0.15;
-  const yD = 376 + offset * 0.1;
-  const yE = 31 + offset * 0.05;
-
-  const x0 = 2010 + offset * 0.4;
-  const x1 = 1366;
-  const x2 = 1346;
-  const x3 = 1065;
-  const x4 = 1045;
-  const x5 = 427;
-  const x6 = 407;
-  const x7 = 266;
-  const x8 = 246;
-  const x9 = -92 - offset * 0.3;
-
-  let d = `M${x0} ${yA}`;
-  d += ecgRun(x0, x1, yA, amp, 230);
-  d += ` C${x1 - 11} ${yA} ${x2} ${yA - 9} ${x2} ${yA - 20}`;
-  d += ` L${x2} ${yB + 11}`;
-  d += ` C${x2} ${yB} ${x2 - 9} ${yB - 9} ${x2 - 20} ${yB - 9}`;
-  d += ecgRun(x2 - 20, x3, yB - 9, amp * 0.75, 210);
-  d += ` C${x3 - 11} ${yB - 9} ${x4} ${yB - 18} ${x4} ${yB - 29}`;
-  d += ` L${x4} ${yC + 11}`;
-  d += ` C${x4} ${yC} ${x4 - 9} ${yC - 9} ${x4 - 20} ${yC - 9}`;
-  d += ecgRun(x4 - 20, x5, yC - 9, amp * 0.65, 220);
-  d += ` C${x5 - 11} ${yC - 9} ${x6} ${yC} ${x6} ${yC + 11}`;
-  d += ` L${x6} ${yD - 11}`;
-  d += ` C${x6} ${yD} ${x6 - 9} ${yD + 9} ${x6 - 20} ${yD + 9}`;
-  d += ecgRun(x6 - 20, x7, yD + 9, amp * 0.4, 180);
-  d += ` C${x7 - 11} ${yD + 9} ${x8} ${yD} ${x8} ${yD - 11}`;
-  d += ` L${x8} ${yE + 11}`;
-  d += ` C${x8} ${yE} ${x8 - 9} ${yE - 9} ${x8 - 20} ${yE - 9}`;
-  d += ecgRun(x8 - 20, x9, yE - 9, amp * 0.35, 200);
-  return d;
-}
-
-/**
- * Cutting-edge bottom flow — Cantor right→left stepping down + foundation ECG.
- */
-function buildBottomEcg(offset = 0, amp = 34) {
-  const yA = 20 + offset;
-  const yB = 450.5 + offset * 0.3;
-  const yC = 705.5 + offset * 0.15;
-  const yD = 587.5 + offset * 0.1;
-  const yE = 932.5 + offset * 0.05;
-
-  const x0 = 2010 + offset * 0.4;
-  const x1 = 1366;
-  const x2 = 1346;
-  const x3 = 1065;
-  const x4 = 1045;
-  const x5 = 427;
-  const x6 = 407;
-  const x7 = 266;
-  const x8 = 246;
-  const x9 = -92 - offset * 0.3;
-
-  let d = `M${x0} ${yA}`;
-  d += ecgRun(x0, x1, yA, amp, 230);
-  d += ` C${x1 - 11} ${yA} ${x2} ${yA + 9} ${x2} ${yA + 20}`;
-  d += ` L${x2} ${yB - 11}`;
-  d += ` C${x2} ${yB} ${x2 - 9} ${yB + 9} ${x2 - 20} ${yB + 9}`;
-  d += ecgRun(x2 - 20, x3, yB + 9, amp * 0.75, 210);
-  d += ` C${x3 - 11} ${yB + 9} ${x4} ${yB + 18} ${x4} ${yB + 29}`;
-  d += ` L${x4} ${yC - 11}`;
-  d += ` C${x4} ${yC} ${x4 - 9} ${yC + 9} ${x4 - 20} ${yC + 9}`;
-  d += ecgRun(x4 - 20, x5, yC + 9, amp * 0.65, 220);
-  d += ` C${x5 - 11} ${yC + 9} ${x6} ${yC} ${x6} ${yC - 11}`;
-  d += ` L${x6} ${yD + 11}`;
-  d += ` C${x6} ${yD} ${x6 - 9} ${yD - 9} ${x6 - 20} ${yD - 9}`;
-  d += ecgRun(x6 - 20, x7, yD - 9, amp * 0.4, 180);
-  d += ` C${x7 - 11} ${yD - 9} ${x8} ${yD} ${x8} ${yD + 11}`;
-  d += ` L${x8} ${yE - 11}`;
-  d += ` C${x8} ${yE} ${x8 - 9} ${yE + 9} ${x8 - 20} ${yE + 9}`;
-  d += ecgRun(x8 - 20, x9, yE + 9, amp * 0.35, 200);
-  return d;
-}
-
-const TOP_MAIN = buildTopEcg(0, 34);
-const TOP_SUB = buildTopEcg(24, 26);
-const BOTTOM_MAIN = buildBottomEcg(0, 34);
-const BOTTOM_SUB = buildBottomEcg(24, 26);
-
-function setPulseRef(
-  pulseRefs: React.MutableRefObject<SVGPathElement[]>,
-  el: SVGPathElement | null,
-) {
-  if (!el) return;
-  if (!pulseRefs.current.includes(el)) pulseRefs.current.push(el);
-}
-
-function FlowTop({ pulseRefs }: { pulseRefs: React.MutableRefObject<SVGPathElement[]> }) {
-  const setPulse = (el: SVGPathElement | null) => setPulseRef(pulseRefs, el);
-
-  return (
-    <div className="flow2-wrap" aria-hidden="true">
-      <svg
-        className="c8-flow c8-flow--top"
-        width="100%"
-        viewBox="-100 -40 2200 1040"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <g clipPath="url(#nnkClipTop)">
-          <path
-            className="c8-flow-line c8-flow-line--sub"
-            d={TOP_SUB}
-            stroke="url(#nnkGradTopSub)"
-            strokeOpacity="0.35"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            className="c8-flow-line c8-flow-line--main"
-            d={TOP_MAIN}
-            stroke="url(#nnkGradTopMain)"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            ref={setPulse}
-            className="c8-flow-pulse c8-flow-pulse--sub"
-            d={TOP_SUB}
-            stroke="white"
-            fill="none"
-            pathLength={1000}
-            strokeDasharray="90 910"
-            strokeDashoffset={1040}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ opacity: 0 }}
-          />
-          <path
-            ref={setPulse}
-            className="c8-flow-pulse c8-flow-pulse--main"
-            d={TOP_MAIN}
-            stroke="white"
-            fill="none"
-            pathLength={1000}
-            strokeDasharray="120 880"
-            strokeDashoffset={1000}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ opacity: 0 }}
-          />
-        </g>
-        <defs>
-          <linearGradient id="nnkGradTopMain" x1="74.5" y1="-17" x2="1957" y2="967.5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" stopOpacity="0.15" />
-            <stop offset="0.45" stopColor="white" stopOpacity="0.7" />
-            <stop offset="1" stopColor="white" stopOpacity="0.28" />
-          </linearGradient>
-          <linearGradient id="nnkGradTopSub" x1="101.5" y1="-34" x2="1984" y2="950.5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" stopOpacity="0.12" />
-            <stop offset="0.45" stopColor="white" stopOpacity="0.5" />
-            <stop offset="1" stopColor="white" stopOpacity="0.22" />
-          </linearGradient>
-            <clipPath id="nnkClipTop">
-              <rect x="-120" y="-40" width="2200" height="1040" fill="white" />
-            </clipPath>
-        </defs>
-      </svg>
+function CarePhoto({ item }: { item: typeof WORKFLOWS[number] }) {
+  const [original, setOriginal] = useState(false);
+  const locale = useLocale();
+  return <button type="button" className={styles.photo} data-care-window aria-pressed={original}
+    aria-label={locale === "en" ? "View photograph in its original colours" : "Προβολή φωτογραφίας στα φυσικά της χρώματα"}
+    onClick={() => setOriginal(value => !value)}>
+    <div className={styles.photoInner}>
+      <HospitalEditorialImage src={item.image} alt={locale === "en" ? item.altEn : item.alt} sizes="(max-width: 767px) 90vw, 45vw" />
     </div>
-  );
-}
-
-function FlowBottom({ pulseRefs }: { pulseRefs: React.MutableRefObject<SVGPathElement[]> }) {
-  const setPulse = (el: SVGPathElement | null) => setPulseRef(pulseRefs, el);
-
-  return (
-    <div className="flow2-wrap flow2-wrap--bottom" aria-hidden="true">
-      <svg
-        className="c8-flow c8-flow--bottom"
-        width="100%"
-        viewBox="-100 -40 2200 1040"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <g clipPath="url(#nnkClipBottom)">
-          <path
-            className="c8-flow-line c8-flow-line--sub"
-            d={BOTTOM_SUB}
-            stroke="url(#nnkGradBottomSub)"
-            strokeOpacity="0.35"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            className="c8-flow-line c8-flow-line--main"
-            d={BOTTOM_MAIN}
-            stroke="url(#nnkGradBottomMain)"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            ref={setPulse}
-            className="c8-flow-pulse c8-flow-pulse--sub"
-            d={BOTTOM_SUB}
-            stroke="white"
-            fill="none"
-            pathLength={1000}
-            strokeDasharray="90 910"
-            strokeDashoffset={1040}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ opacity: 0 }}
-          />
-          <path
-            ref={setPulse}
-            className="c8-flow-pulse c8-flow-pulse--main"
-            d={BOTTOM_MAIN}
-            stroke="white"
-            fill="none"
-            pathLength={1000}
-            strokeDasharray="120 880"
-            strokeDashoffset={1000}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ opacity: 0 }}
-          />
-        </g>
-        <defs>
-          <linearGradient id="nnkGradBottomMain" x1="74.5" y1="980.5" x2="1957" y2="-4" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" stopOpacity="0.15" />
-            <stop offset="0.45" stopColor="white" stopOpacity="0.7" />
-            <stop offset="1" stopColor="white" stopOpacity="0.28" />
-          </linearGradient>
-          <linearGradient id="nnkGradBottomSub" x1="47.5" y1="997.5" x2="1930" y2="13" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" stopOpacity="0.12" />
-            <stop offset="0.45" stopColor="white" stopOpacity="0.5" />
-            <stop offset="1" stopColor="white" stopOpacity="0.22" />
-          </linearGradient>
-            <clipPath id="nnkClipBottom">
-              <rect x="-120" y="-40" width="2200" height="1100" fill="white" />
-            </clipPath>
-        </defs>
-      </svg>
-    </div>
-  );
+  </button>;
 }
 
 export function HomeCuttingEdge() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const pulseRefs = useRef<SVGPathElement[]>([]);
-  const reduceMotion = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const scrollStep = useRef(0);
+  const [active, setActive] = useState(-1);
+  const t = useTranslator();
+  const locale = useLocale();
 
   useEffect(() => {
-    if (reduceMotion) return;
-    const section = sectionRef.current;
-    if (!section) return;
-
-    let rafId = 0;
-
-    const tick = () => {
-      const pulses = pulseRefs.current.filter(Boolean);
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (rect.bottom < -80 || rect.top > vh + 80 || !pulses.length) {
-        rafId = requestAnimationFrame(tick);
+    const journey = track.current, frame = viewport.current;
+    if (!journey || !frame) return;
+    const panels = [...frame.querySelectorAll<HTMLElement>("[data-care-panel]")];
+    const render = createCareCorridor(frame.querySelector<HTMLCanvasElement>("canvas")!);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0, lastActive = -1, layoutWidth = 0, layoutHeight = 0;
+    let windows: CareWindow[] = [];
+    const update = () => {
+      raf = 0;
+      if (reduce.matches) {
+        journey.style.removeProperty("height");
+        panels.forEach(panel => { panel.inert = false; panel.style.removeProperty("visibility"); panel.style.removeProperty("transform"); panel.style.removeProperty("clip-path"); });
         return;
       }
-
-      const start = vh;
-      const end = -rect.height;
-      const progress = clamp((start - rect.top) / (start - end), 0, 1);
-      const fade = progress > 0.9 ? String(1 - (progress - 0.9) / 0.1) : "1";
-
-      for (const pulse of pulses) {
-        const isSub = pulse.classList.contains("c8-flow-pulse--sub");
-        const travel = isSub ? 980 : 1000;
-        const base = isSub ? -1040 : -1000;
-        pulse.style.strokeDashoffset = String(base + progress * travel);
-        pulse.style.opacity = fade;
+      const width = frame.clientWidth, height = frame.clientHeight;
+      const step = height * 1.5;
+      scrollStep.current = step;
+      journey.style.height = `${height + WORKFLOWS.length * step}px`;
+      const elapsed = -journey.getBoundingClientRect().top;
+      if (elapsed < -height || elapsed > journey.offsetHeight) return;
+      const route = Math.max(0, Math.min(WORKFLOWS.length, elapsed / step));
+      const camera = getCareCamera(width, height, route);
+      const projections = panels.map((_, station) => getCarePanel(camera, station));
+      panels.forEach((panel, station) => {
+        const projection = projections[station];
+        const revealReady = projection.visible && route >= station - .6 ? "true" : "false";
+        if (panel.dataset.revealReady !== revealReady) panel.dataset.revealReady = revealReady;
+        panel.style.width = `${projection.width}px`; panel.style.height = `${projection.height}px`;
+        panel.style.setProperty("--care-window-offset", `${projection.windowOffset}px`);
+        panel.style.setProperty("--care-window-offset", `${projection.windowOffset}px`);
+        panel.style.transform = projection.transform; panel.style.clipPath = projection.clipPath;
+        panel.style.visibility = projection.visible ? "visible" : "hidden";
+        panel.inert = !projection.visible || Math.abs(route - station) > .65;
+      });
+      if (width !== layoutWidth || height !== layoutHeight) {
+        layoutWidth = width; layoutHeight = height;
+        windows = panels.flatMap((panel, station) => {
+          const photo = panel.querySelector<HTMLElement>("[data-care-window]");
+          if (!photo) return [];
+          return [{ left: projections[station].wallLeft + photo.offsetLeft,
+            top: projections[station].wallTop + photo.offsetTop, width: photo.offsetWidth, height: photo.offsetHeight }];
+        });
       }
-
-      rafId = requestAnimationFrame(tick);
+      render(camera, windows);
+      const nextActive = route < .5 ? -1 : Math.min(WORKFLOWS.length - 1, Math.round(route) - 1);
+      if (nextActive !== lastActive) { lastActive = nextActive; setActive(nextActive); }
     };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(frame);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduce.addEventListener("change", schedule);
+    update();
+    return () => { cancelAnimationFrame(raf); resize.disconnect(); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); reduce.removeEventListener("change", schedule); };
+  }, []);
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [reduceMotion]);
+  const goTo = (index: number) => {
+    const journey = track.current;
+    if (!journey) return;
+    const top = journey.getBoundingClientRect().top + window.scrollY + (index + 1) * scrollStep.current;
+    const lenis = getLenisInstance();
+    if (lenis) lenis.scrollTo(top, { duration: 1.3 });
+    else window.scrollTo({ top, behavior: "smooth" });
+  };
 
-  return (
-    <section
-      id="cutting-edge"
-      ref={sectionRef}
-      className="cutting-edge relative overflow-hidden bg-[var(--blue)] text-white"
-    >
-      <div className="cutting-edge-wrap relative px-7 pt-[13.25em] pb-[52em] lg:pb-[58em]">
-        <div className="heading-cutting relative z-[2]">
-          <h2 className="cutting-edge-h2 font-normal text-white">
-            Στην αιχμή
-            <br />
-            της επιχειρησιακής φροντίδας
-          </h2>
+  return <section id="cutting-edge" className={styles.section} aria-labelledby="care-corridor-title">
+    <div ref={track} className={styles.track}>
+      <div ref={viewport} className={styles.viewport}>
+        <canvas className={styles.architecture} aria-hidden="true" />
+        <div className={`${styles.panel} ${styles.intro}`} data-care-panel data-reveal-ready="false">
+          <p data-home-reveal="copy"><T>{"Ναυτικό Νοσοκομείο Κρήτης"}</T></p>
+          <h2 id="care-corridor-title" data-home-reveal="heading" data-reveal-delay="100"><T>{"Στην αιχμή"}</T><br /><T>{"της επιχειρησιακής φροντίδας"}</T></h2>
         </div>
-
-        <FlowTop pulseRefs={pulseRefs} />
-
-        <div className="content-ed relative z-[2] mt-[13.2em]">
-          {WORKFLOWS.map((item) => (
-            <div key={item.title} className={`box-align ${item.align}`}>
-              <div className="content-box flex gap-x-[1em]">
-                <span aria-hidden="true" className="cube-tag mt-px shrink-0" />
-                <div className="flex-content flex w-[34rem] max-w-full flex-col gap-[0.625em]">
-                  <h3 className="txt-title font-normal text-white">{item.title}</h3>
-                  <p className="p-gen-smaller font-medium text-white">{item.body}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <FlowBottom pulseRefs={pulseRefs} />
+        {WORKFLOWS.map((item, index) => <article key={item.title} className={`${styles.panel} ${styles.station}`} data-care-panel data-reveal-ready="false" data-reverse={index % 2 === 1} aria-labelledby={`care-station-${index}`}>
+          <CarePhoto item={item} />
+          <div className={styles.copy}><span className={styles.marker} aria-hidden="true" /><h3 id={`care-station-${index}`} data-home-reveal="heading"><T>{item.title}</T></h3><p data-home-reveal="copy" data-reveal-delay="120"><T>{item.body}</T></p></div>
+        </article>)}
+        <nav className={styles.navigation} aria-label={locale === "en" ? "Explore hospital services" : "Περιήγηση στις υπηρεσίες του νοσοκομείου"}>
+          {WORKFLOWS.map((item, index) => <button key={item.title} type="button" className={styles.dot} aria-label={t(item.title)} title={t(item.title)} aria-current={active === index ? "step" : undefined} onClick={() => goTo(index)}><span /></button>)}
+        </nav>
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }

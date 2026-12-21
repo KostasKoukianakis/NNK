@@ -1,4 +1,7 @@
 "use client";
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
+
 
 import { UserRound } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -32,9 +35,7 @@ export function OrgBoard({ root }: { root: OrgNode }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(16rem,28rem)_minmax(0,1fr)]">
       <aside className="rounded-2xl border border-white/30 bg-white/15 px-3 py-6 shadow-[0_12px_40px_rgba(2,16,48,0.18)] backdrop-blur-xl sm:px-4">
-        <p className="mb-4 px-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/80">
-          Διάλεξε θέση
-        </p>
+        <p className="mb-4 px-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/80"><T>{"Διάλεξε θέση"}</T></p>
         <OrgTree root={root} activeId={activeId} compact onSelect={select} />
       </aside>
 
@@ -52,7 +53,7 @@ export function OrgBoard({ root }: { root: OrgNode }) {
           >
             <div className="grid shrink-0 gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
               {node.image ? (
-                <img
+                <Localized as="img"
                   src={node.image}
                   alt={node.imageAlt || node.name || node.title}
                   className="size-36 rounded-full object-cover object-top sm:size-40"
@@ -63,19 +64,17 @@ export function OrgBoard({ root }: { root: OrgNode }) {
                 </div>
               )}
               <div>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-white/70">{node.title}</p>
-                {node.rank ? <p className="mt-2 text-sm text-white/80">{node.rank}</p> : null}
+                <p className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-white/70"><T>{node.title}</T></p>
+                {node.rank ? <p className="mt-2 text-sm text-white/80"><T>{node.rank}</T></p> : null}
                 {node.name ? (
-                  <p className="mt-1 text-2xl font-medium leading-tight">{node.name}</p>
+                  <p className="mt-1 text-2xl font-medium leading-tight"><T>{node.name}</T></p>
                 ) : (
-                  <p className="mt-2 max-w-sm text-sm leading-snug text-white/70">
-                    Το ονοματεπώνυμο συμπληρώνεται όταν οριστεί το στέλεχος.
-                  </p>
+                  <p className="mt-2 max-w-sm text-sm leading-snug text-white/70"><T>{"Το ονοματεπώνυμο συμπληρώνεται όταν οριστεί το στέλεχος."}</T></p>
                 )}
               </div>
             </div>
             <div className="mt-8 min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-color:rgba(255,255,255,0.45)_transparent]">
-              <p className="whitespace-pre-line text-[clamp(1.15rem,1.7vw,1.45rem)] font-medium leading-relaxed">{node.bio}</p>
+              <p className="whitespace-pre-line text-[clamp(1.15rem,1.7vw,1.45rem)] font-medium leading-relaxed"><T>{node.bio}</T></p>
             </div>
           </motion.article>
         </AnimatePresence>

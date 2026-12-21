@@ -1,4 +1,9 @@
 "use client";
+import { LocalizedLink as CmsLink } from "@/components/i18n/localized";
+
+import { Text as T } from "@/components/i18n/locale-provider";
+import { Localized } from "@/components/i18n/localized";
+
 
 import { useEffect, useState, type MouseEvent } from "react";
 import { getLenisInstance } from "@/lib/scrollControl";
@@ -61,20 +66,20 @@ export function HistoryIndex() {
   };
 
   return (
-    <nav className="hist-index" aria-label="Ενότητες σελίδας">
+    <Localized as="nav" className="hist-index" aria-label="Ενότητες σελίδας">
       <ol>
         {SECTIONS.map((section) => (
           <li key={section.id}>
-            <a
+            <CmsLink
               href={`#${section.id}`}
               aria-current={active === section.id ? "true" : undefined}
               onClick={(event) => jump(event, section.id)}
             >
-              {section.label}
-            </a>
+              <T>{section.label}</T>
+            </CmsLink>
           </li>
         ))}
       </ol>
-    </nav>
+    </Localized>
   );
 }

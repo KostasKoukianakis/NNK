@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_content_text",
+  "info": {
+    "displayName": "text"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": { "content-manager": { "visible": false } }
+    },
+    "source": {
+      "type": "text",
+      "required": true,
+      "pluginOptions": { "content-manager": { "visible": false } }
+    },
+    "greek": {
+      "type": "text",
+      "required": true
+    },
+    "english": {
+      "type": "text"
+    }
+  }
+}

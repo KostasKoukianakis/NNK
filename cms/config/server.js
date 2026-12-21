@@ -1,0 +1,1 @@
+module.exports = ({ env }) => ({ host: env('HOST', '0.0.0.0'), port: env.int('PORT', 1338), url: env('CMS_PUBLIC_URL', 'http://localhost:1338'), app: { keys: env.array('APP_KEYS') }, cron: { enabled: true } });

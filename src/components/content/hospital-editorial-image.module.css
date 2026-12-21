@@ -1,0 +1,18 @@
+.image { position: absolute; inset: 0; overflow: hidden; }
+.image img { object-fit: cover; }
+.image :global(.hospital-photo-fallback) { transition: opacity 200ms ease; }
+.image[data-natural="false"] :global(.hospital-photo-fallback) { filter: contrast(.72) brightness(1.28) saturate(.75); }
+.image :global(.hospital-photo-original) { opacity: 0; pointer-events: none; transition: opacity 500ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .image:hover :global(.hospital-photo-original) { opacity: 1; }
+}
+.image[data-dither-ready="true"] :global(.hospital-photo-fallback) { opacity: 0; }
+.image :global(.op-dither-hit) { touch-action: pan-y; }
+.image :global(.hospital-dither-canvas) { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion="enabled"]) .image[data-dither-entry="true"][data-dither-unavailable="false"] :global(.hospital-photo-fallback) { opacity: 0; }
+}
+.image[data-dither-unavailable="true"] :global(.hospital-photo-fallback) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .image :global(.hospital-photo-original) { transition: none; }
+}

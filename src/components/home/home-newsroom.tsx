@@ -1,45 +1,27 @@
-import Image from "next/image";
-import Link from "next/link";
 
-const ARTICLES = [
-  {
-    href: "/announcements",
-    image: "/images/news-1.avif",
-    alt: "Νυχτερινή θέα αστικού τοπίου",
-    category: "Ανακοίνωση",
-    date: "1.9.26",
-    title: "Ωράριο γραμματείας εξωτερικών ιατρείων στη Σούδα",
-  },
-  {
-    href: "/contribution",
-    image: "/images/news-2.avif",
-    alt: "Σημαίες στον ορίζοντα",
-    category: "Προσφορά",
-    date: "15.8.26",
-    title: "Κοινωνική προσφορά στη Σούδα και την Κρήτη",
-  },
-  {
-    href: "/departments/ypervariki",
-    image: "/images/news-3.avif",
-    alt: "Κτίριο με ψηφιακή σύνθεση",
-    category: "Ενημέρωση",
-    date: "20.7.26",
-    title: "Υπερβαρική κάλυψη του νότιου ελλαδικού χώρου",
-  },
-] as const;
+import { Text as T } from "@/components/i18n/locale-provider";
+import { LocalizedImage as Image } from "@/components/i18n/localized";
+import { LocalizedLink as Link } from "@/components/i18n/localized";
 
-export function HomeNewsroom() {
+import { listPublicArticles } from "@/lib/queries/announcements";
+
+export async function HomeNewsroom() {
+  const articles = (await listPublicArticles()).slice(0, 3).map(article => ({
+    ...article,
+    href: `/announcements/${article.id}`,
+    date: new Intl.DateTimeFormat("el-GR", { dateStyle: "short", timeZone: "Europe/Athens" }).format(new Date(article.published_at)),
+  }));
   return (
-    <section id="newsroom" className="newsroom bg-white text-[var(--blue)]">
+    <section id="newsroom" data-header-theme="light" className="newsroom bg-white text-[var(--blue)]">
       <div className="newsroom-wrap px-[1.75rem] pb-[13.25em] pt-[7em]">
-        <div className="newsroom-heading">
-          <h2 className="newsroom-h2 font-medium text-[var(--blue)]">Ανακοινώσεις</h2>
+        <div className="newsroom-heading" data-home-reveal="heading">
+          <h2 className="newsroom-h2 font-medium text-[var(--blue)]"><T>{"Ανακοινώσεις"}</T></h2>
         </div>
 
         <div className="cms-newsroom mt-[2em]">
           <div className="articles-grid">
-            {ARTICLES.map((article) => (
-              <article key={article.title} className="article-item overflow-hidden rounded-[0.25em]">
+            {articles.map((article, index) => (
+              <article key={article.title} className="article-item overflow-hidden rounded-[0.25em]" data-home-reveal="card" data-reveal-delay={index * 100}>
                 <Link
                   href={article.href}
                   aria-label={article.title}
@@ -56,11 +38,11 @@ export function HomeNewsroom() {
                   </div>
                   <div className="content-article mt-[0.875em]">
                     <div className="tags-highlight mb-[0.75em] flex items-center justify-start gap-x-[0.25em]">
-                      <span className="news-tag">{article.category}</span>
-                      <span className="news-tag">{article.date}</span>
+                      <span className="news-tag"><T>{article.category}</T></span>
+                      <span className="news-tag"><T>{article.date}</T></span>
                     </div>
                     <div className="title-articles">
-                      <h3 className="article-title font-medium text-[var(--blue)]">{article.title}</h3>
+                      <h3 className="article-title font-medium text-[var(--blue)]"><T>{article.title}</T></h3>
                     </div>
                   </div>
                 </Link>
